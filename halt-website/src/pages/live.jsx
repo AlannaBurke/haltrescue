@@ -3,37 +3,36 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import styles from './live.module.css';
 
-// Watch page for the rescue's YouTube livestreams.
+// Watch page for the rescue's livestreams.
 //
-// NOTE (Nov 28, 2026): YouTube's channel-wide live embed
-// (youtube.com/embed/live_stream?channel=...) shows "This video is
-// unavailable" on real phones even while the channel is live, so this
-// page embeds the current stream's own video id instead. Tonight's
-// stream: "Early Giving Tuesday: Guinea Pig Pepperthon!" (EU73yTDUl7A).
-// The id has to be swapped per stream until the page can look the live
-// video up itself.
-const EMBED_URL = 'https://www.youtube.com/embed/EU73yTDUl7A';
+// NOTE (Nov 29, 2026): switched from the YouTube embed to the current
+// Facebook Live at the user's request (YouTube issues). The Facebook
+// video plugin embeds ONE video, so this id has to be swapped whenever
+// a new Facebook Live starts. Current stream: "Early Giving Tuesday:
+// Guinea Pig Pepperthon!" (Facebook video 4668773856689526, live from
+// Nov 29, 2026, 10:59 AM ET).
+const EMBED_URL =
+  'https://www.facebook.com/plugins/video.php?height=315&href=https%3A%2F%2Fwww.facebook.com%2FHALTRescue%2Fvideos%2F4668773856689526%2F&show_text=false&width=560&t=0';
 
 export default function Live() {
   return (
     <Layout
       title="Watch Live"
-      description="Watch Helping All Little Things live on Hammy Cam, our YouTube livestream from the rescue."
+      description="Watch Helping All Little Things live on Hammy Cam, our livestream from the rescue."
     >
       <main className="container margin-vert--lg">
         <div className={styles.wrap}>
           <h1>Hammy Cam, Live</h1>
           <p>
-            This player shows our YouTube livestream whenever we are live.
-            No new link to hunt down each time, if we are streaming, it
-            plays right here.
+            This player shows our Facebook Live stream. If we are
+            streaming, it plays right here.
           </p>
 
           <div className={styles.player}>
             <iframe
               src={EMBED_URL}
-              title="Helping All Little Things livestream on YouTube"
-              allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
+              title="Helping All Little Things livestream on Facebook"
+              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
               allowFullScreen
             />
           </div>
@@ -44,11 +43,11 @@ export default function Live() {
             with extra streams for special events like GivingTuesday. You
             can also watch and join the chat on{' '}
             <a
-              href="https://www.youtube.com/@HelpingAllLittleThings"
+              href="https://www.facebook.com/HALTRescue"
               target="_blank"
               rel="noopener noreferrer"
             >
-              our YouTube channel
+              our Facebook Page
             </a>
             .
           </p>
