@@ -3,13 +3,15 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import styles from './live.module.css';
 
-// Watch page for the rescue's YouTube livestreams. The player uses
-// YouTube's channel live embed, which always shows whatever stream is
-// live on the channel right now. There is nothing to update per show:
-// no new video id, no new link. When nothing is live, YouTube's player
-// says the stream is offline, and the words below cover that case.
-const CHANNEL_ID = 'UCUBOyzd2ELLvXzB_vtUVrPQ';
-const EMBED_URL = `https://www.youtube.com/embed/live_stream?channel=${CHANNEL_ID}`;
+// Watch page for the rescue's YouTube livestreams.
+//
+// NOTE (Nov 28, 2026): YouTube's channel-wide live embed
+// (youtube.com/embed/live_stream?channel=...) shows "This video is
+// unavailable" on real phones even while the channel is live, so this
+// page embeds the current stream's own video id instead. Tonight's
+// stream: "Giving Tuesday Pepperthon!" (qYLkyBmPpQU). The id has to be
+// swapped per stream until the page can look the live video up itself.
+const EMBED_URL = 'https://www.youtube.com/embed/qYLkyBmPpQU';
 
 export default function Live() {
   return (
