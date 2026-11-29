@@ -5,14 +5,15 @@ import styles from './live.module.css';
 
 // Watch page for the rescue's livestreams.
 //
-// NOTE (Nov 29, 2026): switched from the YouTube embed to the current
-// Facebook Live at the user's request (YouTube issues). The Facebook
-// video plugin embeds ONE video, so this id has to be swapped whenever
-// a new Facebook Live starts. Current stream: "Early Giving Tuesday:
-// Guinea Pig Pepperthon!" (Facebook video 4668773856689526, live from
-// Nov 29, 2026, 10:59 AM ET).
+// NOTE (Nov 29, 2026): switched from the YouTube embed to Facebook
+// Live at the user's request (YouTube issues). The Facebook video
+// plugin embeds ONE video, so this id has to be swapped whenever a
+// new Facebook Live starts. Current stream: "Early Giving Tuesday:
+// Guinea Pig Pepperthon!" (Facebook video 1139799935760199, live from
+// Nov 29, 2026, 1:10 PM ET; the 10:59 AM broadcast, 4668773856689526,
+// ended and was replaced by this restart).
 const EMBED_URL =
-  'https://www.facebook.com/plugins/video.php?height=315&href=https%3A%2F%2Fwww.facebook.com%2FHALTRescue%2Fvideos%2F4668773856689526%2F&show_text=false&width=560&t=0';
+  'https://www.facebook.com/plugins/video.php?height=315&href=https%3A%2F%2Fwww.facebook.com%2FHALTRescue%2Fvideos%2F1139799935760199%2F&show_text=false&width=560&t=0';
 
 export default function Live() {
   return (
