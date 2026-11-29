@@ -79,6 +79,13 @@ export default function Shop() {
           </div>
 
           <p className={styles.note}>
+            Shopping for your own critters? The food, hay, cages, and
+            supplies we use and recommend are on our{' '}
+            <a href="/affiliate-products">affiliate products page</a>.
+            Buying through those links earns the rescue a commission at
+            no extra cost to you.
+          </p>
+          <p className={styles.note}>
             Looking for more ways to support the animals? Visit our{' '}
             <a href="/donate">donate page</a>.
           </p>
