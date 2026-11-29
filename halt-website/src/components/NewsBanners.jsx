@@ -14,21 +14,12 @@ import styles from './NewsBanners.module.css';
 // for everyone.
 const BANNERS = [
   {
-    id: 'crafty-corner-2026',
-    variant: 'festive',
-    emoji: '🎄',
-    text: 'Our Crafty Corner holiday sale is live! Handmade gifts galore, and every purchase helps the critters.',
-    linkText: 'Join the group',
-    linkTo: 'https://www.facebook.com/groups/1128952988751160/',
-    external: true,
-  },
-  {
-    id: 'givingtuesday-2026',
+    id: 'hammy-cam-live-2026',
     variant: 'teal',
-    emoji: '💛',
-    text: 'GivingTuesday is December 1! We are looking for matching donors and local businesses to partner with, and we will be live streaming in the days leading up to it and on the day itself.',
-    linkText: 'See how to help',
-    linkTo: '/donate',
+    emoji: '🔴',
+    text: 'We are live on Hammy Cam! Come watch the critters on our YouTube livestream.',
+    linkText: 'Watch live',
+    linkTo: '/live',
     external: false,
   },
 ];
