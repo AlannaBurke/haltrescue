@@ -12,12 +12,15 @@ const ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbwCFQNw3MKH8u2UIEz
 const CHANNELS = ['PayPal', 'Venmo', 'Cash App', 'Facebook', 'Check', 'Cash', 'Other'];
 const STORE_KEY = 'meterHqSentV1';
 const MATCH_STORE_KEY = 'meterHqMatchV1';
+const GOAL_STORE_KEY = 'meterHqGoalV1';
 
 export default function MeterHq() {
   const [status, setStatus] = useState('idle'); // idle | sending | done | error
   const [sent, setSent] = useState([]);
   const [matchStatus, setMatchStatus] = useState('idle'); // idle | sending | done | error
   const [lastMatch, setLastMatch] = useState(null);
+  const [goalStatus, setGoalStatus] = useState('idle'); // idle | sending | done | error
+  const [lastGoal, setLastGoal] = useState(null);
 
   useEffect(() => {
     try {
@@ -27,6 +30,10 @@ export default function MeterHq() {
     try {
       const rawMatch = window.localStorage.getItem(MATCH_STORE_KEY);
       if (rawMatch) setLastMatch(JSON.parse(rawMatch));
+    } catch (e) {}
+    try {
+      const rawGoal = window.localStorage.getItem(GOAL_STORE_KEY);
+      if (rawGoal) setLastGoal(JSON.parse(rawGoal));
     } catch (e) {}
   }, []);
 
@@ -74,6 +81,30 @@ export default function MeterHq() {
       });
     } catch (err) {
       setMatchStatus('error');
+    }
+  }
+
+  async function handleGoalSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const data = new FormData(form);
+    const amount = (data.get('goalamount') || '').toString().trim();
+    if (!amount || !(parseFloat(amount) > 0)) return;
+    setGoalStatus('sending');
+    try {
+      await postToMeter({amount, channel: 'GoalSet', note: 'Bar goal'});
+      setGoalStatus('done');
+      const rec = {
+        amount,
+        when: new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}),
+      };
+      setLastGoal(rec);
+      try {
+        window.localStorage.setItem(GOAL_STORE_KEY, JSON.stringify(rec));
+      } catch (e2) {}
+      form.reset();
+    } catch (err) {
+      setGoalStatus('error');
     }
   }
 
@@ -165,9 +196,9 @@ export default function MeterHq() {
             <h2>Matchers line on the stream</h2>
             <p>
               Set the amount donations are matched up to, and the stream frame
-              will say: We are still looking for "matchers"! Donations are
-              currently matched up to $X. It updates within about 15 seconds.
-              This is not a donation and never adds to the total.
+              will say: Donations are currently matched up to $X. It updates
+              within about 15 seconds. This is not a donation and never adds
+              to the total.
             </p>
             <form onSubmit={handleMatchSubmit} className={styles.form}>
               <label className={styles.field}>
@@ -196,6 +227,35 @@ export default function MeterHq() {
                   : `Last set from this device: $${lastMatch.amount} at ${lastMatch.when}.`}
               </p>
             )}
+          </div>
+
+          <div className={styles.sentBox}>
+            <h2>Bar goal</h2>
+            <p>
+              Set the goal the donation bar counts toward. It updates within
+              about 15 seconds and never changes the amount raised. Only use
+              this once the counter on the streaming laptop has the Nov 29
+              update: an older counter would read the goal amount as a
+              donation.
+            </p>
+            <form onSubmit={handleGoalSubmit} className={styles.form}>
+              <label className={styles.field}>
+                <span>Goal $</span>
+                <input type="number" name="goalamount" step="1" min="1" required inputMode="numeric" />
+              </label>
+              <button type="submit" className={styles.button} disabled={goalStatus === 'sending'}>
+                {goalStatus === 'sending' ? 'Setting...' : 'Set the goal'}
+              </button>
+            </form>
+            {goalStatus === 'done' && (
+              <p className={styles.done}>Sent! Watch the bar, it should update within about 15 seconds.</p>
+            )}
+            {goalStatus === 'error' && (
+              <p className={styles.error}>
+                Something went wrong sending that. Check your connection and try once more.
+              </p>
+            )}
+            {lastGoal && <p>Last set from this device: ${lastGoal.amount} at {lastGoal.when}.</p>}
           </div>
 
           {sent.length > 0 && (
