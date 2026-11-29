@@ -9,6 +9,32 @@ import styles from './free-ways-to-support.module.css';
 // on Facebook, where HALT earns through the creator program.
 const WAYS = [
   {
+    emoji: '🏠',
+    title: 'Foster a small animal',
+    text: 'Open your home to a guinea pig, rat, hamster, or other small animal who needs a soft place to land. We cover vet care and supplies, and you are never on your own.',
+    linkLabel: 'About fostering',
+    to: '/adoptables',
+  },
+  {
+    emoji: '🚗',
+    title: 'Drive a transport leg',
+    text: 'Our animals travel in relay. Driving one leg of a trip, often an hour or two, gets a small animal to safety, to a foster home, or to the vet.',
+    linkLabel: 'See volunteering',
+    to: '/volunteer',
+  },
+  {
+    emoji: '🧹',
+    title: 'Help at the houses',
+    text: 'Feeding, cleaning, meds, and cuddle time for more than 200 animals, including our seniors and hospice animals, in Deerfield, New Hampshire, and Flanders, New Jersey.',
+    linkLabel: 'See volunteering',
+    to: '/volunteer',
+  },
+  {
+    emoji: '🧶',
+    title: 'Make things that sell',
+    text: 'Sewers, knitters, and crafters: handmade items sell in our holiday sales and auctions, and every dollar goes to the animals.',
+  },
+  {
     emoji: '🛍️',
     title: 'Shop through iGive',
     text: 'Join iGive, choose Helping All Little Things as your cause, and shop at more than 2,000 stores the way you normally would. A percentage of what you spend comes back to the rescue, at no extra cost to you.',
@@ -50,6 +76,13 @@ const WAYS = [
     linkLabel: 'See volunteering',
     to: '/volunteer',
   },
+  {
+    emoji: '🧺',
+    title: 'Give supplies',
+    text: 'Hay, bedding, and food go fast with this many mouths. Drop supplies off near Deerfield or Flanders, or send them from our wish lists.',
+    linkLabel: 'Ways to give',
+    to: '/donate',
+  },
 ];
 
 export default function FreeWaysToSupport() {
@@ -69,7 +102,7 @@ export default function FreeWaysToSupport() {
           <h1>Free Ways to Support</h1>
           <p>
             You can help more than 200 rescued small animals without spending an extra cent.
-            Shop through our links, interact with our posts, or share your garden extras.
+            Lend your time, shop through our links, interact with our posts, or share your garden extras.
           </p>
         </section>
 
@@ -102,7 +135,9 @@ export default function FreeWaysToSupport() {
             When you buy through the shopping links on this page, Helping All Little Things may
             earn a commission at no extra cost to you. Looking for the specific products we use
             and love? See our <Link to="/affiliate-products">affiliate products</Link>. Want to
-            give directly instead? <Link to="/donate">Donate here</Link>.
+            give directly instead? <Link to="/donate">Donate here</Link>. Want to give your
+            time? Fostering, driving, and helping at the houses are all on our{' '}
+            <Link to="/volunteer">volunteer page</Link>.
           </p>
         </section>
       </main>
