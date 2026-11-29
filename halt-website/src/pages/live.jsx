@@ -9,9 +9,10 @@ import styles from './live.module.css';
 // (youtube.com/embed/live_stream?channel=...) shows "This video is
 // unavailable" on real phones even while the channel is live, so this
 // page embeds the current stream's own video id instead. Tonight's
-// stream: "Giving Tuesday Pepperthon!" (qYLkyBmPpQU). The id has to be
-// swapped per stream until the page can look the live video up itself.
-const EMBED_URL = 'https://www.youtube.com/embed/qYLkyBmPpQU';
+// stream: "Early Giving Tuesday: Guinea Pig Pepperthon!" (EU73yTDUl7A).
+// The id has to be swapped per stream until the page can look the live
+// video up itself.
+const EMBED_URL = 'https://www.youtube.com/embed/EU73yTDUl7A';
 
 export default function Live() {
   return (
