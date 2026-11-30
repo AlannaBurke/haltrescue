@@ -34,7 +34,7 @@ This is the most critical part of a gerbil's habitat. In the wild, gerbils live 
 
 *   **Depth:** You must provide **at least 6-8 inches of bedding**, though 10+ inches is ideal.
 *   **Safe Bedding Types:**
-    *   Paper-based bedding (like Kaytee Clean & Cozy or Carefresh)
+    *   Paper-based bedding (like Kaytee Clean & Cozy or <EP name="Carefresh Complete Bedding, Natural, 6L">Carefresh</EP>)
     *   Aspen shavings
     *   A mix of bedding types can help hold tunnels better.
 *   **Unsafe Bedding:** **NEVER use cedar or pine shavings**, as their aromatic oils are toxic and can cause respiratory problems. Avoid scented bedding and fluffy cotton material, which can cause impactions if ingested.

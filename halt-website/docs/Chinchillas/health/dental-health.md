@@ -75,7 +75,7 @@ Treatment depends on the severity of the disease:
 | Severe root elongation | Tooth extraction; surgical debridement of abscesses |
 | Terminal disease | Palliative care or humane euthanasia |
 
-**Supportive care** is critical during and after treatment. Syringe feeding with a recovery formula (such as Oxbow Critical Care) helps maintain weight and gut motility. Pain management with appropriate analgesics (e.g., meloxicam) is essential.[^2]
+**Supportive care** is critical during and after treatment. Syringe feeding with a recovery formula (such as <EP name="Oxbow Critical Care Herbivore Apple-Banana, 141-gm bag">Oxbow Critical Care</EP>) helps maintain weight and gut motility. Pain management with appropriate analgesics (e.g., meloxicam) is essential.[^2]
 
 :::tip
 Tooth trimming is **not a cure** for malocclusion — it manages the condition and reduces suffering, but the underlying misalignment remains. Owners should be prepared for ongoing, lifelong management.

@@ -21,7 +21,7 @@ Chinchillas are unique pets with specific needs related to their sensitive diges
 
 | Category | Item | Key Considerations |
 | :--- | :--- | :--- |
-| **Housing** | **Cage** | A multi-level wire cage with a solid floor is essential. Look for a tall cage to accommodate their love of jumping and climbing. Bar spacing should be no more than 1" x 0.5". The Ferret Nation or Critter Nation cages are highly recommended. [1] |
+| **Housing** | **Cage** | A multi-level wire cage with a solid floor is essential. Look for a tall cage to accommodate their love of jumping and climbing. Bar spacing should be no more than 1" x 0.5". The Ferret Nation or <EP name="MidWest Critter Nation Deluxe Small Animal Cage, Double Story">Critter Nation</EP> cages are highly recommended. [1] |
 | | **Bedding** | Kiln-dried pine or aspen shavings are safe choices for the bottom of the cage. If using fleece liners for solid shelves, ensure they are changed frequently. |
 | **Food & Water** | **Hay** | Unlimited, high-quality timothy hay or orchard grass is the most important part of their diet. It should be available 24/7. [2] |
 | | **Pellets** | A high-quality, plain, alfalfa-based or timothy-based pellet formulated for chinchillas. Avoid mixes with seeds, nuts, or fruit. [3] |

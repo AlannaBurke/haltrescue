@@ -70,7 +70,7 @@ Burrowing is one of the most critical natural behaviours for hamsters. In the wi
 Provide **at least 6–10 inches of bedding** across the entire enclosure floor. Many experienced keepers provide 12 inches or more — deeper is always better.
 
 **Safe bedding options:**
-- Paper-based bedding (Kaytee Clean & Cozy, Carefresh, etc.)
+- Paper-based bedding (Kaytee Clean & Cozy, <EP name="Carefresh Complete Bedding, Natural, 6L">Carefresh</EP>, etc.)
 - Aspen shavings
 - Kiln-dried pine (not raw pine)
 - Orchard grass or meadow hay mixed in for nesting material

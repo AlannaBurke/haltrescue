@@ -13,6 +13,7 @@ import SensitiveImage from '@site/src/components/SensitiveImage';
 import SupportUs from '@site/src/components/SupportUs';
 import InfographicShare from '@site/src/components/InfographicShare';
 import VetDisclaimer from '@site/src/components/VetDisclaimer';
+import EndorsedProduct from '@site/src/components/EndorsedProduct';
 
 export default {
   // Spread all the original Docusaurus MDX components
@@ -23,4 +24,5 @@ export default {
   SupportUs,
   InfographicShare,
   VetDisclaimer,
+  EP: EndorsedProduct,
 };

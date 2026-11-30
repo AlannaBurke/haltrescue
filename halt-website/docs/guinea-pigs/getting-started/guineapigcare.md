@@ -22,14 +22,14 @@ Oxbow carries several lines of healthy guinea pig foods and can be found commerc
 
 Visit www.oxbowanimalhealth.com/ for more information on products that they carry. Oxbow can also be found on Amazon.com or Chewy.com
 
-Sweet Meadow Farm also provides quality hay and pellets.
+<EP name="Sweet Meadow Farm Timothy Hay Small Pet Food, 9-lb box">Sweet Meadow Farm</EP> also provides quality hay and pellets.
 They can be ordered in bulk on chewy.com.
 For more information on their products please visit www.sweetmeadowfarm.com.
 
 Small Pet Select provides quality hay and pellets which can be ordered on their website, chewy.com, or amazon.com.
 For more information on their products please visit www.smallpetselect.com.
 
-Sherwood Pet Health carries a healthy line of pellets and treats and can be found on their website https://store.sherwoodpethealth.com/, chewy.com or amazon.com.
+<EP name="Sherwood Pet Health Timothy Pellet Adult Guinea Pig Food, 4.5-lb bag">Sherwood Pet Health</EP> carries a healthy line of pellets and treats and can be found on their website https://store.sherwoodpethealth.com/, chewy.com or amazon.com.
 
 
 ### What about fresh foods?

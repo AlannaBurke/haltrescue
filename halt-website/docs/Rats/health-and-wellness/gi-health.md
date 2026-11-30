@@ -34,7 +34,7 @@ Rats have a relatively simple digestive system, but it is highly efficient. They
 
 ## Prevention of GI Issues
 
-*   **Feed a Stable, High-Quality Diet:** The foundation of a rat's diet should be a high-quality lab block (e.g., Oxbow, Mazuri). This ensures they receive balanced nutrition and can't pick and choose only their favorite bits as they can with a seed mix.
+*   **Feed a Stable, High-Quality Diet:** The foundation of a rat's diet should be a high-quality lab block (e.g., <EP name="Oxbow Essentials Regal Rat Adult Rat Food, 3-lb bag">Oxbow</EP>, <EP name="Mazuri Mouse & Rat Food, 2-lb bag">Mazuri</EP>). This ensures they receive balanced nutrition and can't pick and choose only their favorite bits as they can with a seed mix.
 *   **Introduce New Foods Slowly:** Any new vegetables, fruits, or treats should be introduced one at a time in small amounts to see how their system reacts.
 *   **Provide Fresh Water:** A constant supply of clean water is essential for good digestion.
 *   **Maintain a Clean Environment:** Regular cage cleaning helps to prevent the spread of harmful bacteria.

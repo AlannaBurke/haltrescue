@@ -18,7 +18,7 @@ Ferrets are playful, curious, and mischievous carnivores that require a specific
 
 | Category | Item | Key Considerations |
 | :--- | :--- | :--- |
-| **Housing** | **Cage** | A multi-level, powder-coated wire cage with a secure latch is a must. The Ferret Nation or Critter Nation models are industry standards. Bar spacing should be no more than 1" x 2". [1] |
+| **Housing** | **Cage** | A multi-level, powder-coated wire cage with a secure latch is a must. The Ferret Nation or <EP name="MidWest Critter Nation Deluxe Small Animal Cage, Double Story">Critter Nation</EP> models are industry standards. Bar spacing should be no more than 1" x 2". [1] |
 | | **Bedding** | Soft, washable bedding is best. Old t-shirts, towels, and fleece blankets are perfect. Avoid loose bedding like wood shavings, which can cause respiratory issues. [2] |
 | | **Hammocks & Sleep Sacks** | Ferrets love to sleep in enclosed, hanging spaces. Provide a variety of hammocks, sleep sacks, and cubes for them to snuggle in. |
 | **Food & Water** | **Food** | A high-quality ferret kibble with high protein (30-40%), high fat (18-30%), and low fiber is essential. The first ingredient should be a meat source like chicken or lamb. [3] |

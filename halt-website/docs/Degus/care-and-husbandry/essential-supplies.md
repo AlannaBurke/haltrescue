@@ -17,8 +17,8 @@ Degus are intelligent, social, and highly active rodents that require a specific
 
 | Category | Item | Key Considerations |
 | :--- | :--- | :--- |
-| **Housing** | **Cage** | A large, multi-level, all-metal cage is mandatory. Degus will chew through any plastic components. A cage like the Critter Nation (with plastic pans replaced) is a popular choice. The more space, the better. [1] |
-| | **Bedding/Substrate** | A paper-based bedding like Carefresh or kiln-dried aspen shavings are safe. Provide a deep layer for digging, or a dedicated "dig box" within the cage. Avoid cedar and pine shavings. [2] |
+| **Housing** | **Cage** | A large, multi-level, all-metal cage is mandatory. Degus will chew through any plastic components. A cage like the <EP name="MidWest Critter Nation Deluxe Small Animal Cage, Double Story">Critter Nation</EP> (with plastic pans replaced) is a popular choice. The more space, the better. [1] |
+| | **Bedding/Substrate** | A paper-based bedding like <EP name="Carefresh Complete Bedding, Natural, 6L">Carefresh</EP> or kiln-dried aspen shavings are safe. Provide a deep layer for digging, or a dedicated "dig box" within the cage. Avoid cedar and pine shavings. [2] |
 | **Food & Water** | **Hay** | Unlimited, high-quality grass hay (like Timothy or Orchard grass) is the most important part of their diet and should be available 24/7. [3] |
 | | **Pellets** | A high-quality pellet formulated specifically for degus or chinchillas (with no sugary treats). Brands like Oxbow or Science Selective are good choices. |
 | | **Water Bottle** | A glass water bottle is essential, as degus will destroy plastic ones. |

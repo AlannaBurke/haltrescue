@@ -38,7 +38,7 @@ Mice are natural burrowers and will create intricate tunnel systems given the op
 
 *   **Depth:** Provide at least **4-6 inches** of bedding, though 8-10 inches is even better. This depth allows them to engage in natural burrowing behaviors, which is crucial for their mental and physical health.
 *   **Safe Bedding Types:**
-    *   Paper-based bedding (Kaytee Clean & Cozy, Carefresh)
+    *   Paper-based bedding (Kaytee Clean & Cozy, <EP name="Carefresh Complete Bedding, Natural, 6L">Carefresh</EP>)
     *   Aspen shavings
     *   Kiln-dried pine shavings (note: regular pine is toxic)
 *   **Nesting Material:** Provide soft materials like tissue paper, paper towels, or hay for them to build cozy nests within their burrows.

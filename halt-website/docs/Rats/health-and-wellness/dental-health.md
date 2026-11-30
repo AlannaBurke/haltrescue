@@ -40,7 +40,7 @@ Overgrown teeth can be extremely painful. They can prevent a rat from eating and
 
 While you can't prevent genetic malocclusion, you can provide an environment that promotes good dental health for all rats.
 
-*   **Feed a High-Quality Lab Block:** A good quality lab block (like Oxbow or Mazuri) provides a hard, dense food source that requires significant gnawing to consume. This is the foundation of a good rat diet.
+*   **Feed a High-Quality Lab Block:** A good quality lab block (like <EP name="Oxbow Essentials Regal Rat Adult Rat Food, 3-lb bag">Oxbow</EP> or <EP name="Mazuri Mouse & Rat Food, 2-lb bag">Mazuri</EP>) provides a hard, dense food source that requires significant gnawing to consume. This is the foundation of a good rat diet.
 *   **Provide a Variety of Chews:** A rat's cage should be a treasure trove of chewable items. Great options include:
     *   **Wooden Toys:** Blocks and toys made from untreated pine or aspen.
     *   **Cardboard:** Rats love to shred and remodel with cardboard from toilet paper rolls and boxes.

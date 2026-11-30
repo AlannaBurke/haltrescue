@@ -45,7 +45,7 @@ Chinchillas need multiple levels to explore. Ledges and shelves provide opportun
 
 Soft, absorbent bedding should line the bottom of the cage to absorb urine and provide comfort.
 
-*   **Safe Options**: Aspen shavings, kiln-dried pine shavings, or paper-based beddings (like Carefresh) are all excellent choices. Fleece liners are also a popular, reusable option.
+*   **Safe Options**: Aspen shavings, kiln-dried pine shavings, or paper-based beddings (like <EP name="Carefresh Complete Bedding, Natural, 6L">Carefresh</EP>) are all excellent choices. Fleece liners are also a popular, reusable option.
 *   **Unsafe Options**: **Never use cedar or untreated pine shavings.** The aromatic oils (phenols) are toxic and can cause severe respiratory and liver damage. [4]
 
 ## Habitat Accessories

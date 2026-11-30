@@ -19,7 +19,7 @@ African Pygmy Hedgehogs have very specific needs, particularly when it comes to 
 | Category | Item | Key Considerations |
 | :--- | :--- | :--- |
 | **Housing** | **Cage** | A large, smooth-bottomed cage with good ventilation is required. A 105-quart bin cage or a large wire cage with a solid, covered floor (like a C&C cage) are excellent choices. Avoid multi-level wire cages to prevent falls. [1] |
-| | **Bedding** | Soft, absorbent bedding is best. Fleece liners are a popular, reusable option. Paper-based bedding like Carefresh is also good, but avoid dusty wood shavings. |
+| | **Bedding** | Soft, absorbent bedding is best. Fleece liners are a popular, reusable option. Paper-based bedding like <EP name="Carefresh Complete Bedding, Natural, 6L">Carefresh</EP> is also good, but avoid dusty wood shavings. |
 | **Heating (Crucial)** | **Heat Source** | A Ceramic Heat Emitter (CHE) with a dome lamp is the safest and most effective way to heat the cage. [2] |
 | | **Thermostat** | A thermostat is **non-negotiable**. It must be used with the CHE to regulate the temperature and prevent overheating. The probe should be placed near the hedgehog's sleeping area. |
 | | **Thermometers** | Two digital thermometers are needed to monitor the temperature on both the warm and cool sides of the cage. The ambient temperature must be kept between 74-80°F (23-27°C) at all times. |

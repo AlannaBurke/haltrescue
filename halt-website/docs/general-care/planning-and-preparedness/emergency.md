@@ -27,7 +27,7 @@ import InfographicShare from '@site/src/components/InfographicShare';
   - If you have dogs or cats, a collar with tags will help with identification. In major emergency situations, some people use a sharpie to write their contact info on their dog’s belly in the event that they are separated. 
   - Also, keep a photo of your pet in case you need to prove ownership.
   - __Sanitation__: Include disposable litter trays, litter or puppy pads, poop bags, plastic bags, disinfectants, and paper towels.
-  - If you use fleece for your pet's cage, bring extra. You may also want to consider using disposable paper bedding such as carefresh for emergencies, since you may be unable to launder fleece. 
+  - If you use fleece for your pet's cage, bring extra. You may also want to consider using disposable paper bedding such as <EP name="Carefresh Complete Bedding, Natural, 6L">carefresh</EP> for emergencies, since you may be unable to launder fleece. 
   - __Comfort Items__: Familiar items like a blanket or toy to help keep your pet calm.
   - __First Aid Kit__: Include basic supplies like bandages, tweezers, pet-safe antiseptic, and any specific items recommended by your vet.
   - __Crate/Carrier__: Make sure each pet has a sturdy, well-ventilated crate or carrier. It should be big enough for them to stand, turn around, and lie down comfortably. 

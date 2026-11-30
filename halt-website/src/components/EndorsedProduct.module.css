@@ -1,0 +1,69 @@
+/* Endorsed product mention in the care guides: the product name looks like
+   a link, and hovering (or focusing) it pops up the Chewy / Amazon store
+   buttons, mirroring the buttons on /affiliate-products. */
+
+.wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.label {
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.popup {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(4px);
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.45rem 0.5rem;
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s;
+  z-index: 60;
+}
+
+.wrap:hover .popup,
+.wrap:focus-within .popup {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.storeBtn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 999px;
+  background: var(--ifm-background-surface-color);
+  text-decoration: none !important;
+}
+
+.storeBtn:hover {
+  border-color: var(--ifm-color-primary);
+}
+
+.storeBtn .logoWord {
+  height: 20px;
+  width: auto;
+  display: block;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}

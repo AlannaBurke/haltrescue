@@ -25,7 +25,7 @@ Degus are active, agile, and curious animals that need a large and stimulating e
 
 A small cage is not suitable for degus. They need a large, multi-level wire cage.
 
-*   **Size:** A minimum of **24" x 18" x 24"** for a pair, but much larger is highly recommended. A tall, multi-level cage like a Critter Nation is an excellent choice.
+*   **Size:** A minimum of **24" x 18" x 24"** for a pair, but much larger is highly recommended. A tall, multi-level cage like a <EP name="MidWest Critter Nation Deluxe Small Animal Cage, Double Story">Critter Nation</EP> is an excellent choice.
 *   **Material:** The cage must be **metal**. Degus are avid chewers and will destroy a plastic base in no time. 
 *   **Bar Spacing:** Bar spacing should be no more than **1/2 inch** to prevent escapes.
 *   **Shelves:** The cage should have multiple solid shelves or ledges. Wire mesh shelves should be covered with fleece or wood to prevent foot injuries (bumblefoot).

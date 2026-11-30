@@ -116,7 +116,7 @@ The specific antibiotic chosen may depend on culture and sensitivity results. Ot
 
 In addition to antibiotics, supportive care is often essential:[^5]
 
-- **Syringe feeding** with a high-fibre critical care formula (such as Sherwood SARx Recovery or Oxbow Critical Care) if the guinea pig is not eating voluntarily
+- **Syringe feeding** with a high-fibre critical care formula (such as Sherwood SARx Recovery or <EP name="Oxbow Critical Care Herbivore Apple-Banana, 141-gm bag">Oxbow Critical Care</EP>) if the guinea pig is not eating voluntarily
 - **Vitamin C supplementation** to support immune function
 - **Subcutaneous fluids** to prevent dehydration
 - **Oxygen therapy and nebulization** in more severe cases, to ease breathing and hydrate the airways

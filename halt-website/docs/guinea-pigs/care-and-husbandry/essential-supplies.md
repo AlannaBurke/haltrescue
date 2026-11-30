@@ -23,7 +23,7 @@ Your guinea pigs will spend a lot of time in their cage, so it needs to be a saf
     *   **Recommended Type:** C&C (Cubes and Coroplast) cages are the gold standard. They are modular, easy to clean, and provide the space guinea pigs need.
 *   **Bedding:** The cage floor must be covered with a soft, absorbent material.
     *   **Fleece Liners:** A popular, reusable option. They consist of an absorbent layer (like U-Haul pads) topped with fleece, which wicks moisture away.
-    *   **Paper Bedding:** Kiln-dried paper bedding (like Carefresh or Oxbow's Pure Comfort) is a good disposable option. It must be deep enough (2-3 inches) to be absorbent.
+    *   **Paper Bedding:** Kiln-dried paper bedding (like <EP name="Carefresh Complete Bedding, Natural, 6L">Carefresh</EP> or Oxbow's Pure Comfort) is a good disposable option. It must be deep enough (2-3 inches) to be absorbent.
     *   **AVOID:** Cedar and pine shavings are toxic to guinea pigs and can cause respiratory problems [1].
 *   **Hideys:** Guinea pigs are prey animals and need places to feel secure. Provide at least one hidey per guinea pig. Tunnels, fleece forests, and wooden houses are all great options.
 *   **Water Bottle and Food Bowl:** Provide a glass water bottle and a heavy ceramic food bowl that can't be tipped over.

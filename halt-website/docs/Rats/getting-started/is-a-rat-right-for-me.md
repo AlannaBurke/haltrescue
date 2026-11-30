@@ -27,7 +27,7 @@ Rats are **highly social animals** and must be kept in pairs or groups — this 
 
 ## What They Need Every Day
 
-- **High-quality lab blocks** (such as Oxbow or Mazuri) as the dietary foundation, supplemented with fresh foods
+- **High-quality lab blocks** (such as <EP name="Oxbow Essentials Regal Rat Adult Rat Food, 3-lb bag">Oxbow</EP> or <EP name="Mazuri Mouse & Rat Food, 2-lb bag">Mazuri</EP>) as the dietary foundation, supplemented with fresh foods
 - **A large, multi-level cage** — minimum 2 cubic feet per rat, with good ventilation
 - **At least 1 hour of supervised free-roam time** outside the cage daily; rats are highly active and need space to explore
 - **Daily interaction** — rats that are not handled regularly become skittish and lose their tameness

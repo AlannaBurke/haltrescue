@@ -43,7 +43,7 @@ If you notice any of these signs, a trip to an exotics-savvy veterinarian is nec
 
 Good husbandry is the best way to prevent respiratory problems.
 
-*   **Choose the Right Cage:** Use a wire cage with good airflow. A multi-level cage like a Critter Nation is ideal.
+*   **Choose the Right Cage:** Use a wire cage with good airflow. A multi-level cage like a <EP name="MidWest Critter Nation Deluxe Small Animal Cage, Double Story">Critter Nation</EP> is ideal.
 *   **Use Safe Bedding:** Kiln-dried pine, aspen, or paper-based beddings are safe choices. Avoid cedar and dusty beddings.
 *   **Keep it Clean:** Clean the cage regularly to prevent ammonia buildup.
 *   **Provide a Dust Bath:** Like chinchillas, degus need regular dust baths to keep their coats clean. This helps to prevent skin issues that can cause stress.

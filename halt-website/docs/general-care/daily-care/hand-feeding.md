@@ -81,13 +81,13 @@ For adult rabbits, guinea pigs, chinchillas, and degus that are ill or recoverin
 
 **Sherwood SARx Recovery** is a grain-free, soy-free, species-specific recovery formula available for rabbits, guinea pigs, and chinchillas. It is formulated to restore normal cecal fermentation patterns and support gut motility, making it particularly valuable after GI stasis or dental surgery. Mix 1 tablespoon of powder with 3 tablespoons of warm water. A companion product, **SARx Rescue** (Appetite Restore), is a fast-acting water-soluble nutrient mix that can be given first to stimulate appetite before transitioning to the Recovery food.[^9]
 
-**Oxbow Critical Care** (Herbivore or Fine Grind) remains a widely available and well-regarded option for herbivores and is suitable when SARx is not accessible. Mix according to package directions (typically a 1:2 or 1:3 ratio of powder to warm water).[^10]
+**<EP name="Oxbow Critical Care Herbivore Apple-Banana, 141-gm bag">Oxbow Critical Care</EP>** (Herbivore or Fine Grind) remains a widely available and well-regarded option for herbivores and is suitable when SARx is not accessible. Mix according to package directions (typically a 1:2 or 1:3 ratio of powder to warm water).[^10]
 
 ### For Omnivores and Insectivores
 
 For rats, hamsters, gerbils, and ferrets that are ill or recovering, a suitable recovery food is more difficult to source. Options include:
 
-- **Oxbow Critical Care Omnivore** — formulated for omnivorous small mammals.
+- **<EP name="Oxbow Critical Care Herbivore Apple-Banana, 141-gm bag" chewy="" amazon="https://link.amazon/B056594ck">Oxbow Critical Care Omnivore</EP>** — formulated for omnivorous small mammals.
 - **High-quality wet food** (e.g., a small amount of plain cooked chicken, scrambled egg, or a quality wet cat food) blended with warm water to a syringe-able consistency, as directed by a veterinarian.
 
 For hedgehogs, consult your veterinarian, as their insectivore diet requires specialist guidance.
