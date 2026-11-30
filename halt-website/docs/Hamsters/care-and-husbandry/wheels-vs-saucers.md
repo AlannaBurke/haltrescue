@@ -81,7 +81,7 @@ A safe, appropriate hamster wheel should have all of the following:
 
 **Easy to clean.** Hamsters frequently defecate while running. A wheel that cannot be fully disassembled and scrubbed is a hygiene problem.
 
-Brands commonly recommended by experienced hamster keepers include the **Niteangel Hamster Wheel**, the **Exotic Nutrition Hamster Wheel**, and the **Tic Tac Wheel** (for Syrians), and the **Wodent Wheel** in smaller sizes for dwarfs. Always verify the actual measured diameter before purchasing, as product listings are sometimes inaccurate.[^1]
+Brands commonly recommended by experienced hamster keepers include the **Niteangel Hamster Wheel** and the **Tic Tac Wheel** (for Syrians), and the **Wodent Wheel** in smaller sizes for dwarfs. Always verify the actual measured diameter before purchasing, as product listings are sometimes inaccurate.[^1]
 
 ## A Note on Hamster Welfare and the Law
 

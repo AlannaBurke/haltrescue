@@ -26,8 +26,7 @@ Visit www.oxbowanimalhealth.com/ for more information on products that they carr
 They can be ordered in bulk on chewy.com.
 For more information on their products please visit www.sweetmeadowfarm.com.
 
-Small Pet Select provides quality hay and pellets which can be ordered on their website, chewy.com, or amazon.com.
-For more information on their products please visit www.smallpetselect.com.
+<EP name="Blue Mountain Hay High Altitude Timothy Hay, 48-oz">Blue Mountain Hay</EP> provides quality timothy hay and orchard grass hay which can be ordered on chewy.com or amazon.com.
 
 <EP name="Sherwood Pet Health Timothy Pellet Adult Guinea Pig Food, 4.5-lb bag">Sherwood Pet Health</EP> carries a healthy line of pellets and treats and can be found on their website https://store.sherwoodpethealth.com/, chewy.com or amazon.com.
 
