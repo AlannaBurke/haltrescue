@@ -36,6 +36,8 @@ export const ENDORSED = [
   {name: 'MidWest Critter Nation Upper Scatter Guard', category: 'Small Animals', image: '/img/affiliate/midwest-critter-nation-upper-scatter-guard.webp', chewy: true, chewyUrl: 'https://creator.anchor.store/a/DYQGTzDFMb', amazonUrl: ''},
   {name: 'MidWest Critter Nation Lower Scatter Guard', category: 'Small Animals', image: '/img/affiliate/midwest-critter-nation-lower-scatter-guard.webp', chewy: true, chewyUrl: 'https://creator.anchor.store/a/GvgrXtkhLO', amazonUrl: ''},
   {name: 'Carefresh Complete Bedding, Natural, 6L', category: 'Small Animals', image: '/img/affiliate/carefresh-complete-bedding.jpg', chewy: true, chewyUrl: 'https://creator.anchor.store/a/CsSZ2lXcwv', amazonUrl: ''},
+  {name: 'Oxbow Pure Comfort Small Animal Bedding', category: 'Small Animals', image: '/img/affiliate/oxbow-pure-comfort-small-animal-bedding.png', chewy: true, chewyUrl: 'https://creator.anchor.store/a/v6bzGZlIgn', amazonUrl: ''},
+  {name: 'Brytin Silver Surfer Chinchilla Exercise Wheel', category: 'Small Animals', image: '/img/affiliate/brytin-silver-surfer-chinchilla-exercise-wheel.webp', chewy: true, chewyUrl: 'https://creator.anchor.store/a/RkcRSycWFx', amazonUrl: ''},
   // Cats
   {name: 'Fussie Cat Market Fresh Turkey & Guineafowl Wet Cat Food, case of 24', category: 'Cats', image: '/img/affiliate/fussie-cat-market-fresh-turkey-and-guineafowl-wet-cat-food-5.5oz-case-of-24.webp', chewy: true, chewyUrl: 'https://creator.anchor.store/a/PTEJNWIlYZ', amazonUrl: ''},
   {name: 'Fussie Cat Market Fresh Lamb & Pork Wet Cat Food, case of 24', category: 'Cats', image: '/img/affiliate/fussie-cat-market-fresh-lamb-and-pork-wet-cat-food-5.5oz-case-of-24.webp', chewy: true, chewyUrl: 'https://creator.anchor.store/a/0xDYmwZED5', amazonUrl: ''},

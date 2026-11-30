@@ -27,7 +27,7 @@ Chinchillas are unique pets with specific needs related to their sensitive diges
 | | **Pellets** | A high-quality, plain, alfalfa-based or timothy-based pellet formulated for chinchillas. Avoid mixes with seeds, nuts, or fruit. [3] |
 | | **Water Bottle** | A large glass water bottle is a necessity, as chinchillas will chew through plastic. |
 | | **Food Bowl & Hay Rack** | A heavy ceramic food bowl that can't be tipped over and a hay rack to keep hay clean and off the cage floor. |
-| **Enrichment** | **Exercise Wheel** | A large, solid-surface wheel is a must. A 15-inch wheel (like the Chin Spin or Silver Surfer) is the recommended size to prevent back problems. [4] |
+| **Enrichment** | **Exercise Wheel** | A large, solid-surface wheel is a must. A 15-inch wheel (like the Chin Spin or <EP name="Brytin Silver Surfer Chinchilla Exercise Wheel">Silver Surfer</EP>) is the recommended size to prevent back problems. [4] |
 | | **Dust Bath** | Chinchillas must have regular dust baths to keep their fur clean and healthy. Provide a dedicated bath house and chinchilla-specific dusting powder (not sand). [5] |
 | | **Ledges & Platforms** | Wooden ledges and platforms should be installed throughout the cage to provide climbing opportunities and resting spots. |
 | | **Chew Toys** | A constant supply of safe chew toys is critical for their dental health. Apple wood sticks, pumice stones (ledges), and various safe wooden blocks are excellent. |
