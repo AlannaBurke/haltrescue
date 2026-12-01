@@ -92,61 +92,6 @@ export default function Donate() {
       </Head>
       <main className="container margin-vert--lg">
         <div className={styles.wrapWide}>
-          {/* GivingTuesday PayPal match hero. PayPal's match only
-              applies to gifts made on its GivingTuesday campaign page
-              (or in the PayPal app) while signed in, so this sends
-              people there rather than to the regular PayPal button
-              below. The pool is $1 million across all charities, first
-              come first served; the campaign runs to Dec 31, 2026 or
-              until the pool is gone. Tone this down or remove it once
-              the pool is exhausted. */}
-          <div className={styles.paypalHero}>
-            <div className={styles.paypalHeroBadge}>
-              <span
-                className={styles.paypalHeroIcon}
-                style={{background: '#ffffff'}}>
-                <img
-                  src="/img/logos/paypal.svg"
-                  alt=""
-                  className={styles.paypalHeroImg}
-                  aria-hidden="true"
-                />
-              </span>
-              <span>GivingTuesday on PayPal</span>
-            </div>
-            <h2 className={styles.paypalHeroTitle}>
-              Today, PayPal doubles your gift
-            </h2>
-            <p className={styles.paypalHeroText}>
-              PayPal is matching gifts dollar for dollar, up to $250 per
-              donor, until its $1 million matching pool runs out. Give
-              through PayPal's GivingTuesday page and search for{' '}
-              <strong>Helping All Little Things</strong>. Your gift also
-              counts toward our own $6,500 Pepperthon match, so a $100
-              gift can become $300: $100 from PayPal and $100 from our
-              matchers, while both last.
-            </p>
-            <a
-              className={styles.paypalHeroBtn}
-              href="https://www.paypal.com/fundraiser/128347937940251433"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() =>
-                trackMetaEvent('Donate', {
-                  content_name: 'PayPal GivingTuesday match',
-                })
-              }>
-              Get your gift doubled on PayPal
-            </a>
-            <p className={styles.paypalHeroFine}>
-              You will need to sign in to a PayPal account and choose
-              Helping All Little Things on PayPal's page. Only gifts made
-              there (or in the PayPal app) get PayPal's match; the
-              regular buttons below still help, they just are not
-              doubled by PayPal.
-            </p>
-          </div>
-
           <h1>Donate</h1>
           <p>
             Helping All Little Things is an all-volunteer 501(c)(3) rescue,
