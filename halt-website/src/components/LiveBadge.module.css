@@ -1,0 +1,76 @@
+/* LiveBadge: floating pill in the bottom left corner, mirroring the
+   Giving Tree's bottom right corner. Only rendered while a stream is
+   live. On mobile it sits above the bottom tab bar, like the tree. */
+.badge {
+  position: fixed;
+  left: 1.1rem;
+  bottom: 1.1rem;
+  z-index: 9990;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  background: #fffaf6;
+  border: 1px solid rgba(45, 55, 72, 0.12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  text-decoration: none;
+  font-size: 0.9rem;
+  line-height: 1;
+  animation: badgeIn 0.25s ease;
+}
+
+.badge:hover {
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26);
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e02424;
+  flex: none;
+  animation: pulse 1.6s ease-out infinite;
+}
+
+.liveText {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #c81e1e;
+}
+
+.camText {
+  font-weight: 600;
+  color: #2d3748;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(224, 36, 36, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(224, 36, 36, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(224, 36, 36, 0);
+  }
+}
+
+@keyframes badgeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media screen and (max-width: 996px) {
+  .badge {
+    bottom: calc(5.2rem + env(safe-area-inset-bottom));
+    left: 0.6rem;
+  }
+}

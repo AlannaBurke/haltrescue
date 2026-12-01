@@ -1,6 +1,9 @@
 import React, {useEffect, useState} from 'react';
 import Layout from '@theme/Layout';
-import Link from '@docusaurus/Link';
+import Head from '@docusaurus/Head';
+import {LIVE_CHECKER_URL as CHECKER_URL} from '@site/src/data/live-checker';
+import AmplyMatchWidget from '../components/AmplyMatchWidget';
+import {trackMetaEvent} from '../lib/meta-pixel';
 import styles from './live.module.css';
 
 // Watch page for the rescue's livestreams.
@@ -12,13 +15,10 @@ import styles from './live.module.css';
 // right now, and the player points at that video. No more hand swaps
 // when a stream restarts.
 //
-// CHECKER_URL: paste the deployed checker's /exec URL here. While it
-// is empty (or if the checker cannot be reached), the player falls
-// back to FALLBACK_EMBED_URL below, the last hand-set stream, so the
-// page never breaks.
-const CHECKER_URL =
-  'https://script.google.com/macros/s/AKfycbzVuRf3PIQfl__kb3tdQcxSWffYmgqRkCoYymytCnDxYfD-f72O6amrkjkA_lY0grWxrA/exec';
-
+// The checker's URL lives in src/data/live-checker.js (shared with
+// the LiveBadge corner widget). If the checker cannot be reached, the
+// player falls back to FALLBACK_EMBED_URL below, the last hand-set
+// stream, so the page never breaks.
 const FALLBACK_EMBED_URL =
   'https://www.facebook.com/plugins/video.php?height=315&href=https%3A%2F%2Fwww.facebook.com%2FHALTRescue%2Fvideos%2F1139799935760199%2F&show_text=false&width=560&t=0';
 
@@ -30,6 +30,68 @@ function pluginUrl(videoId) {
     'https://www.facebook.com/plugins/video.php?height=315&href=' +
     href +
     '&show_text=false&width=560&t=0'
+  );
+}
+
+// Alternative ways to give, same logo buttons as the /donate page.
+const ALT_LINKS = [
+  {
+    label: 'PayPal',
+    icon: '/img/logos/paypal.svg',
+    bg: '#003087',
+    href: 'https://www.paypal.com/ncp/payment/8SJFNZQVMQ452',
+  },
+  {
+    label: 'CashApp',
+    icon: '/img/logos/cashapp.svg',
+    bg: '#00D632',
+    href: 'https://cash.app/$Haltrescue',
+  },
+  {
+    label: 'Venmo',
+    icon: '/img/logos/venmo.svg',
+    bg: '#008CFF',
+    href: 'https://account.venmo.com/u/haltrescue',
+  },
+  {
+    label: 'Patreon',
+    icon: '/img/logos/patreon.svg',
+    bg: '#FF424D',
+    href: 'https://www.patreon.com/cw/helpingalllittlethingsrescue',
+  },
+  {
+    label: 'Subscribe via FB',
+    icon: '/img/logos/facebook.svg',
+    bg: '#1877F2',
+    href: 'https://www.facebook.com/HALTRescue/',
+  },
+];
+
+function LinkButtons({links}) {
+  return (
+    <div className={styles.logoGrid}>
+      {links.map(({label, icon, bg, href}) => (
+        <a
+          key={href}
+          className={styles.logoBtn}
+          href={href}
+          aria-label={label}
+          title={label}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackMetaEvent('Donate', {content_name: label})}>
+          <span className={styles.logoBtnIcon} style={{background: bg}}>
+            <img
+              src={icon}
+              alt=""
+              className={styles.logoBtnImg}
+              aria-hidden="true"
+            />
+          </span>
+          <span className={styles.logoBtnLabel}>{label}</span>
+        </a>
+      ))}
+    </div>
   );
 }
 
@@ -65,6 +127,12 @@ export default function Live() {
       title="Watch Live"
       description="Watch Helping All Little Things live on Hammy Cam, our livestream from the rescue."
     >
+      <Head>
+        <script
+          async
+          src="https://widgets.givebutter.com/latest.umd.cjs?acct=CMsaQJwAtduUNSQI&p=other"
+        />
+      </Head>
       <main className="container margin-vert--lg">
         <div className={styles.wrap}>
           <h1>Hammy Cam, Live</h1>
@@ -97,11 +165,60 @@ export default function Live() {
             .
           </p>
 
+          {/* Giving section, mirroring /donate. The form below is the
+              GivingTuesday Pepperthon campaign (ends Dec 2, 2026,
+              4:30 PM ET). After it ends, swap the widget id to the
+              evergreen campaign form used on /donate (pEZ2vX) and
+              update the heading and intro. */}
+          <h2>GivingTuesday Pepperthon: Feed 200+ Rescued Animals</h2>
           <p>
-            Enjoying the show? Every gift feeds, houses, and heals the
-            200+ little animals in our care.{' '}
-            <Link to="/donate">Donate here</Link>.
+            Our guinea pigs go through over 6,000 pounds of bell peppers
+            a year, and every gift toward our $6,500 goal is matched, up
+            to $6,500. Give right here while you watch:
           </p>
+
+          <div className={styles.giveGrid}>
+            <div className={styles.formWrap}>
+              <givebutter-widget id="LeZBdV"></givebutter-widget>
+              <p className={styles.formFallback}>
+                If the form does not load, you can also give on the{' '}
+                <a
+                  href="https://givebutter.com/givingtuesday-pepperthon-feed-200-rescued-animals-aq49aw"
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  Pepperthon campaign page
+                </a>
+                .
+              </p>
+            </div>
+
+            <div>
+              <div className={styles.box}>
+                <h2>Give another way</h2>
+                <LinkButtons links={ALT_LINKS} />
+                <div className={styles.checkBlock}>
+                  <h3>Mail a Check</h3>
+                  <p>
+                    Payable to <strong>Helping All Little Things</strong>:
+                    PO Box 11, Deerfield, NH 03037
+                  </p>
+                </div>
+              </div>
+
+              <div className={`${styles.box} ${styles.secondBox}`}>
+                <h2>Could your gift be matched?</h2>
+                <div className={styles.matchWrap}>
+                  <AmplyMatchWidget />
+                </div>
+                <p>
+                  Many employers match donations made by their employees,
+                  which can double your gift to the animals at no extra
+                  cost to you. Search for your employer above to see if
+                  your gift qualifies and how to submit it for a match.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </main>
     </Layout>

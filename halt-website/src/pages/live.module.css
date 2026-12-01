@@ -21,3 +21,128 @@
   height: 100%;
   border: 0;
 }
+
+/* Giving section under the player: same styles as the /donate page
+   (donate.module.css), kept in step with it. */
+.giveGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 1.5rem 2.5rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+  .giveGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.box {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+}
+
+.box h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+
+.secondBox {
+  margin-top: 1.5rem;
+}
+
+.formWrap {
+  margin: 0 0 2rem;
+}
+
+.formFallback {
+  font-size: 0.9rem;
+  color: var(--ifm-color-emphasis-700);
+  margin-top: 0.75rem;
+}
+
+.matchWrap {
+  margin: 0.5rem 0;
+}
+
+.logoGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.logoBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.35rem;
+  background: var(--ifm-color-emphasis-100);
+  border-radius: 999px;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.15s;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  color: var(--ifm-font-color-base);
+}
+
+.logoBtn:link,
+.logoBtn:visited,
+.logoBtn:hover,
+.logoBtn:active {
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.logoBtn:hover {
+  background: var(--ifm-color-emphasis-200);
+  transform: translateY(-1px);
+}
+
+.logoBtnIcon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.logoBtnImg {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: block;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  margin: 0 !important;
+}
+
+.logoBtnLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ifm-font-color-base) !important;
+}
+
+.checkBlock {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  font-size: 0.92rem;
+}
+
+.checkBlock h3 {
+  margin: 0;
+}
+
+.checkBlock p {
+  margin: 0;
+}
