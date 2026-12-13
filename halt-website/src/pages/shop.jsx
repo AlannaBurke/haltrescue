@@ -7,7 +7,7 @@ import {PRODUCTS} from '../data/products';
 // individual product pages under /shop/<id>. Clicking an item in
 // the grid opens its product page here on the site, where the
 // buyer checks out with PayPal.
-const CATEGORIES = ['All', 'Prints', 'Stickers'];
+const CATEGORIES = ['All', 'Prints', 'Coloring Books', 'Stickers'];
 
 function ProductCard({product}) {
   return (
