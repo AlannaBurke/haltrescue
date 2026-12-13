@@ -21,6 +21,11 @@ export const PRODUCTS = [
     price: 16,
     category: "Coloring Books",
     image: "/img/shop/colorful-critters-coloring-book.jpg",
+    images: [
+      "/img/shop/colorful-critters-coloring-book.jpg",
+      "/img/shop/colorful-critters-coloring-book-digital.jpg",
+      "/img/shop/colorful-critters-coloring-book-pages.jpg",
+    ],
     sheetName: "Colorful Critters Coloring Book - Physical",
     url: "https://www.patreon.com/HelpingAllLittleThingsRescue/posts/colorful-book-178128705?source=storefront",
     buyUrl: "https://www.patreon.com/HelpingAllLittleThingsRescue/posts/colorful-book-178128705?source=storefront",
@@ -33,6 +38,11 @@ export const PRODUCTS = [
     category: "Coloring Books",
     digital: true,
     image: "/img/shop/colorful-critters-coloring-book-digital.jpg",
+    images: [
+      "/img/shop/colorful-critters-coloring-book.jpg",
+      "/img/shop/colorful-critters-coloring-book-digital.jpg",
+      "/img/shop/colorful-critters-coloring-book-pages.jpg",
+    ],
     sheetName: "Colorful Critters Coloring Book - Digital PDF",
     url: "https://www.patreon.com/HelpingAllLittleThingsRescue/posts/colorful-book-178130253?source=storefront",
     buyUrl: "https://www.patreon.com/HelpingAllLittleThingsRescue/posts/colorful-book-178130253?source=storefront",

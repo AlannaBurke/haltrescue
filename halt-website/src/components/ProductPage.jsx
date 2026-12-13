@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import Layout from '@theme/Layout';
 import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
@@ -31,6 +31,13 @@ function productDescription(product) {
 
 export default function ProductPage({productId}) {
   const product = PRODUCTS.find((p) => p.id === String(productId));
+  const photos =
+    product && product.images && product.images.length
+      ? product.images
+      : product
+        ? [product.image]
+        : [];
+  const [photoIndex, setPhotoIndex] = useState(0);
 
   useEffect(() => {
     if (!product) {
@@ -101,9 +108,27 @@ export default function ProductPage({productId}) {
           <h1>{product.name}</h1>
           <img
             className={styles.photo}
-            src={product.image}
+            src={photos[photoIndex]}
             alt={product.name}
           />
+          {photos.length > 1 ? (
+            <div className={styles.thumbs}>
+              {photos.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  className={
+                    i === photoIndex
+                      ? `${styles.thumb} ${styles.thumbActive}`
+                      : styles.thumb
+                  }
+                  onClick={() => setPhotoIndex(i)}
+                  aria-label={`Photo ${i + 1} of ${product.name}`}>
+                  <img src={src} alt="" />
+                </button>
+              ))}
+            </div>
+          ) : null}
           <p className={styles.price}>${product.price}</p>
           <p className={styles.category}>{product.category}</p>
           {product.description
