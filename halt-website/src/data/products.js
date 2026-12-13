@@ -16,6 +16,29 @@
 
 export const PRODUCTS = [
   {
+    id: "colorful-critters-coloring-book",
+    name: "Colorful Critters Coloring Book",
+    price: 16,
+    category: "Coloring Books",
+    image: "/img/shop/colorful-critters-coloring-book.jpg",
+    sheetName: "Colorful Critters Coloring Book - Physical",
+    url: "https://www.patreon.com/HelpingAllLittleThingsRescue/posts/colorful-book-178128705?source=storefront",
+    buyUrl: "https://www.patreon.com/HelpingAllLittleThingsRescue/posts/colorful-book-178128705?source=storefront",
+    description: "This 8.5\" \u00d7 5.5\" physical booklet has big personalities and tiny paws and is ready for your favorite colors. Featuring adorable critter line art with single-sided pages for easy coloring with pencils, pens, or markers.\n\nEvery copy supports Helping All Little Things (helpingalllittlethings.org) and helps provide care for small animals in need.\n\nFormat: Printed 8.5\" \u00d7 5.5\" coloring booklet with single-sided pages\n\nShipping is free within the United States. We can only ship this booklet to US addresses.",
+  },
+  {
+    id: "colorful-critters-coloring-book-digital",
+    name: "Colorful Critters Coloring Book, Digital PDF",
+    price: 8,
+    category: "Coloring Books",
+    digital: true,
+    image: "/img/shop/colorful-critters-coloring-book-digital.jpg",
+    sheetName: "Colorful Critters Coloring Book - Digital PDF",
+    url: "https://www.patreon.com/HelpingAllLittleThingsRescue/posts/colorful-book-178130253?source=storefront",
+    buyUrl: "https://www.patreon.com/HelpingAllLittleThingsRescue/posts/colorful-book-178130253?source=storefront",
+    description: "This 8.5\" \u00d7 5.5\" printable PDF booklet has big personalities and tiny paws and is ready for your favorite colors. Featuring adorable critter line art designed for single-sided printing so you can color easily with pencils, pens, or markers.\n\nEvery copy supports Helping All Little Things (helpingalllittlethings.org) and helps provide care for small animals in need.\n\nFormat: Digital PDF download (8.5\" \u00d7 5.5\" booklet format). Print at home or at a print shop as many times as you like for personal use; no physical item ships, rather the booklet will be emailed to you\n\nAt checkout you will be asked for the email address the PDF should be sent to. Due to manual processing, the digital file will be emailed within 3 days of purchase.",
+  },
+  {
     id: "170767084",
     name: "The Little Guy - 5x7 Matted Print",
     price: 14,

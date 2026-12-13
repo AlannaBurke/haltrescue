@@ -14,11 +14,17 @@ const SITE_URL = 'https://helpingalllittlethings.org';
 // happens on the cart page.
 
 function productDescription(product) {
+  const format = product.digital
+    ? 'A digital PDF booklet, emailed to you within 3 days of ' +
+      'purchase; no physical item ships. '
+    : 'A physical item, mailed to you after purchase. ' +
+      'Shipping is free within the United States; US addresses only. ';
   return (
     `${product.name}. Sold by Helping All Little Things, an ` +
     'all-volunteer 501(c)(3) rescue, sanctuary and education ' +
-    'organization for small animals. A physical item, mailed to you ' +
-    "after purchase. All proceeds support the rescue's 200+ animals " +
+    'organization for small animals. ' +
+    format +
+    "All proceeds support the rescue's 200+ animals " +
     'and its education and prevention work.'
   );
 }
@@ -134,8 +140,14 @@ export default function ProductPage({productId}) {
             </button>
           </p>
           <p className={styles.buyNote}>
-            Checkout with PayPal or a debit or credit card on the next
-            page. Shipping is free.
+            {product.digital
+              ? 'Checkout with PayPal or a debit or credit card on the ' +
+                'next page. You will enter the email address the PDF ' +
+                'should be sent to, and it will be emailed within 3 ' +
+                'days of purchase.'
+              : 'Checkout with PayPal or a debit or credit card on the ' +
+                'next page. Shipping is free within the United ' +
+                'States; US addresses only.'}
           </p>
           <p className={styles.buyNote}>
             <a

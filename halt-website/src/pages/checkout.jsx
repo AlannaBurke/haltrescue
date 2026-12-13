@@ -95,7 +95,7 @@ function discountFor(itemTotal, code) {
   return Math.round(itemTotal * PROMO_RATE * 100) / 100;
 }
 
-function CartPaypalButtons({lines, promoRef, onFailure}) {
+function CartPaypalButtons({lines, promoRef, emailRef, onFailure}) {
   const containerRef = useRef(null);
   const renderedRef = useRef(false);
   const linesRef = useRef(lines);
@@ -139,10 +139,14 @@ function CartPaypalButtons({lines, promoRef, onFailure}) {
                 value: money(discount),
               };
             }
-            const customId = current
-              .map((l) => l.product.sheetName || l.product.name)
-              .join(' | ')
-              .slice(0, 127);
+            const deliveryEmail =
+              emailRef && emailRef.current ? emailRef.current.trim() : '';
+            const customId = (
+              current
+                .map((l) => l.product.sheetName || l.product.name)
+                .join(' | ') +
+              (deliveryEmail ? ` | PDF to: ${deliveryEmail}` : '')
+            ).slice(0, 127);
             return actions.order.create({
               purchase_units: [
                 {
@@ -246,6 +250,9 @@ export default function Checkout() {
   const [promoError, setPromoError] = useState('');
   const promoRef = useRef(null);
   promoRef.current = appliedCode;
+  const [deliveryEmail, setDeliveryEmail] = useState('');
+  const emailRef = useRef('');
+  emailRef.current = deliveryEmail;
 
   useEffect(() => {
     const fromParam = parseProductsParam(window.location.search);
@@ -338,6 +345,11 @@ export default function Checkout() {
       : lines.reduce((sum, l) => sum + l.product.price * l.qty, 0);
   const discount = discountFor(total, appliedCode);
   const grandTotal = total - discount;
+  const hasDigital =
+    lines !== null && lines.some((l) => l.product.digital);
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+    deliveryEmail.trim(),
+  );
 
   return (
     <Layout
@@ -450,6 +462,31 @@ export default function Checkout() {
                   Shipping is free.
                 </span>
               </p>
+              {hasDigital ? (
+                <div className={styles.promo}>
+                  <p>
+                    Your cart includes the digital coloring book. Enter
+                    the email address the PDF should be sent to. Due to
+                    manual processing, the digital file will be emailed
+                    within 3 days of purchase.
+                  </p>
+                  <span className={styles.promoRow}>
+                    <input
+                      type="email"
+                      required
+                      value={deliveryEmail}
+                      onChange={(e) => setDeliveryEmail(e.target.value)}
+                      placeholder="Email for PDF delivery"
+                      aria-label="Email for PDF delivery"
+                    />
+                  </span>
+                  {deliveryEmail && !emailValid ? (
+                    <p className={styles.promoError}>
+                      Please enter a valid email address.
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
               {paypalFailed ? (
                 <div>
                   <p>
@@ -471,16 +508,31 @@ export default function Checkout() {
                 </div>
               ) : (
                 <>
-                  <CartPaypalButtons
-                    lines={lines}
-                    promoRef={promoRef}
-                    onFailure={() => setPaypalFailed(true)}
-                  />
-                  <p className={styles.buyNote}>
-                    Pay with PayPal or a debit or credit card. PayPal
-                    will ask for the mailing address these items
-                    should be sent to.
-                  </p>
+                  {hasDigital && !emailValid ? (
+                    <p className={styles.buyNote}>
+                      Enter your email above to continue to payment.
+                    </p>
+                  ) : (
+                    <>
+                      <CartPaypalButtons
+                        lines={lines}
+                        promoRef={promoRef}
+                        emailRef={emailRef}
+                        onFailure={() => setPaypalFailed(true)}
+                      />
+                      <p className={styles.buyNote}>
+                        Pay with PayPal or a debit or credit card.
+                        {hasDigital
+                          ? ' The digital booklet will be emailed to ' +
+                            'the address above within 3 days of ' +
+                            'purchase.'
+                          : ' PayPal will ask for the mailing ' +
+                            'address these items should be sent to. ' +
+                            'Shipping is free within the United ' +
+                            'States; US addresses only.'}
+                      </p>
+                    </>
+                  )}
                 </>
               )}
               <p className={styles.backLink}>
