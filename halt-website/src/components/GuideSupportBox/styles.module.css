@@ -1,0 +1,77 @@
+.box {
+  background: #e0f2f1;
+  border: 2px solid #18707c;
+  border-left: 6px solid #18707c;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin: 2.5rem 0 2rem;
+}
+
+[data-theme='dark'] .box {
+  background: rgba(24, 112, 124, 0.15);
+  border-color: #2a9db0;
+}
+
+.heading {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #125663;
+  margin-bottom: 0.5rem;
+  font-family: var(--ifm-heading-font-family);
+}
+
+[data-theme='dark'] .heading {
+  color: #7fd1de;
+}
+
+.text {
+  margin: 0 0 1rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.primary,
+.secondary {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.primary {
+  background: #18707c;
+  color: #ffffff;
+}
+
+.primary:hover {
+  background: #125663;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.secondary {
+  background: transparent;
+  color: #125663;
+  border: 2px solid #18707c;
+}
+
+.secondary:hover {
+  background: rgba(24, 112, 124, 0.12);
+  color: #125663;
+  text-decoration: none;
+}
+
+[data-theme='dark'] .secondary {
+  color: #7fd1de;
+  border-color: #2a9db0;
+}
+
+[data-theme='dark'] .secondary:hover {
+  color: #a8e2ec;
+}
