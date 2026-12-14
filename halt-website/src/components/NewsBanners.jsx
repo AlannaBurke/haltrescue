@@ -12,17 +12,7 @@ import styles from './NewsBanners.module.css';
 // everyone, even people who closed the older ones, so give every new
 // announcement a fresh id. Delete a banner from the list to remove it
 // for everyone.
-const BANNERS = [
-  {
-    id: 'hammy-cam-live-2026',
-    variant: 'teal',
-    emoji: '🔴',
-    text: 'We are live on Hammy Cam! Come watch the critters on our YouTube livestream.',
-    linkText: 'Watch live',
-    linkTo: '/live',
-    external: false,
-  },
-];
+const BANNERS = [];
 
 const STORAGE_KEY = 'haltDismissedBannersV1';
 
