@@ -9,7 +9,7 @@
 // fails does the caller show its fallback.
 
 const PAYPAL_CLIENT_ID =
-  'AQesi90UdQO6s56ZK_Q6SPtRZm8ScMjmz5vRudrtHiUKdTuq94RkJWIk2ZYzrJxckWi0IbLDetMnykmB';
+  'BAAtINyHDeCjHKhlZfljQz2NrTWBVRoJSATgaLNXnSrVw8cm4cl1Iirm3gIIgNiLfSJ_w8FsO6bHxhf9E0';
 const PAYPAL_SDK_URL = `https://www.paypal.com/sdk/js?client-id=${PAYPAL_CLIENT_ID}&currency=USD&intent=capture&components=buttons`;
 
 let sdkPromise = null;
