@@ -82,7 +82,7 @@ function money(n) {
   return Number(n).toFixed(2);
 }
 
-function CartPaypalButtons({lines, emailRef, discountRef, onFailure}) {
+function CartPaypalButtons({lines, emailRef, onFailure}) {
   const containerRef = useRef(null);
   const renderedRef = useRef(false);
   const linesRef = useRef(lines);
@@ -113,21 +113,12 @@ function CartPaypalButtons({lines, emailRef, discountRef, onFailure}) {
               (sum, l) => sum + l.product.price * l.qty,
               0,
             );
-            const discountRate =
-              discountRef && discountRef.current ? discountRef.current : 0;
-            const discount = Math.round(itemTotal * discountRate * 100) / 100;
             const breakdown = {
               item_total: {
                 currency_code: 'USD',
                 value: money(itemTotal),
               },
             };
-            if (discount > 0) {
-              breakdown.discount = {
-                currency_code: 'USD',
-                value: money(discount),
-              };
-            }
             const deliveryEmail =
               emailRef && emailRef.current ? emailRef.current.trim() : '';
             const customId = (
@@ -142,7 +133,7 @@ function CartPaypalButtons({lines, emailRef, discountRef, onFailure}) {
                   custom_id: customId,
                   amount: {
                     currency_code: 'USD',
-                    value: money(itemTotal - discount),
+                    value: money(itemTotal),
                     breakdown: breakdown,
                   },
                   items: items,
@@ -235,10 +226,6 @@ export default function Checkout() {
   const [deliveryEmail, setDeliveryEmail] = useState('');
   const emailRef = useRef('');
   emailRef.current = deliveryEmail;
-  const [promoCode, setPromoCode] = useState('');
-  const promoApplied = promoCode.trim().toUpperCase() === 'HALTTEST95';
-  const discountRef = useRef(0);
-  discountRef.current = promoApplied ? 0.95 : 0;
 
   useEffect(() => {
     const fromParam = parseProductsParam(window.location.search);
@@ -305,9 +292,7 @@ export default function Checkout() {
     lines === null
       ? 0
       : lines.reduce((sum, l) => sum + l.product.price * l.qty, 0);
-  const grandTotal = promoApplied
-    ? Math.round(total * 0.05 * 100) / 100
-    : total;
+  const grandTotal = total;
   const hasDigital =
     lines !== null && lines.some((l) => l.product.digital);
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
@@ -384,20 +369,6 @@ export default function Checkout() {
                   Shipping is free.
                 </span>
               </p>
-              <div className={styles.promo}>
-                <span className={styles.promoRow}>
-                  <input
-                    type="text"
-                    value={promoCode}
-                    onChange={(e) => setPromoCode(e.target.value)}
-                    placeholder="Promo code"
-                    aria-label="Promo code"
-                  />
-                </span>
-                {promoApplied ? (
-                  <p>Code applied: 95% off.</p>
-                ) : null}
-              </div>
               {hasDigital ? (
                 <div className={styles.promo}>
                   <p>
@@ -453,7 +424,6 @@ export default function Checkout() {
                       <CartPaypalButtons
                         lines={lines}
                         emailRef={emailRef}
-                        discountRef={discountRef}
                         onFailure={() => setPaypalFailed(true)}
                       />
                       <p className={styles.buyNote}>
