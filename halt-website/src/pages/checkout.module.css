@@ -82,13 +82,14 @@
 }
 
 .shipNote {
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   font-weight: 400;
 }
 
 .buyNote {
-  color: var(--ifm-color-emphasis-700);
-  font-size: 0.9rem;
+  color: var(--ifm-font-color-base);
+  font-size: 1.05rem;
+  font-weight: 600;
   margin-top: 0.5rem;
 }
 
