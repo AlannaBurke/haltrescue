@@ -140,7 +140,7 @@ function CartPaypalButtons({lines, emailRef, onFailure}) {
                 },
               ],
               application_context: {
-                shipping_preference: 'SET_PROVIDED_ADDRESS',
+                shipping_preference: 'GET_FROM_FILE',
                 brand_name: 'Helping All Little Things',
               },
             });
