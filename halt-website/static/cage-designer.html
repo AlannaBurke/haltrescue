@@ -1048,6 +1048,9 @@
              z:Math.min(envelope.L, Math.max(0, rz)), dir:'z' };
   }
   canvas.addEventListener('pointermove', e=>{
+    if (e.buttons && Math.hypot(e.clientX-pointerDownPos.x, e.clientY-pointerDownPos.y) > 12){
+      ghostGroup.visible = false; return;
+    }
     updateMouse(e);
     const pt = floorPoint();
     if (!pt){ ghostGroup.visible = false; return; }
@@ -1139,6 +1142,7 @@
     }
   });
   canvas.addEventListener('pointerup', e=>{
+    ghostGroup.visible = false;
     clearTimeout(pressTimer);
     if (movingItem){
       movingItem = null;
