@@ -249,7 +249,7 @@
         Camera
       </button>
       <button id="move-btn" onclick="toggleMoveMode()" title="Slide the view along the cage"
-        style="border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:0 12px;font-weight:700;">Move</button>
+        style="border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:0 10px;font-weight:700;font-size:12.5px;">Move</button>
       <button onclick="toggleCameraPill()" title="Hide view controls" aria-label="Hide view controls" style="width:34px;">›</button>
     </div>
     <button id="camera-pill-show" onclick="toggleCameraPill()" title="Show view controls" aria-label="Show view controls"
@@ -664,7 +664,7 @@
 
   function renderAll(){
     while (buildGroup.children.length) buildGroup.remove(buildGroup.children[0]);
-    const rampCutouts = new Set(items.filter(i=>i.type==='ramp').map(r=>`${r.x},${r.y+1},${r.z}`));
+    const rampCutouts = new Set(items.filter(i=>i.type==='ramp').map(r=>`${r.x},${r.y+1},${r.z+1}`));
     const coroCells = new Set(items.filter(i=>i.type==='coroplast').map(i=>`${i.x},${i.y},${i.z}`));
     const connectorPts = new Set();
 
@@ -756,23 +756,24 @@
         beam.castShadow = true;
         g.add(beam);
       } else if (item.type==='ramp'){
+        // Gentle ramp: spans 2 blocks to climb 1 level (about 27 degrees).
         const ramp = new THREE.Group();
-        const slope = new THREE.Mesh(new THREE.BoxGeometry(0.72,0.05,1.44), rampMat);
+        const slope = new THREE.Mesh(new THREE.BoxGeometry(0.72,0.05,2.26), rampMat);
         slope.castShadow = true; slope.receiveShadow = true;
         ramp.add(slope);
-        for (let s=0;s<5;s++){
+        for (let s=0;s<9;s++){
           const step = new THREE.Mesh(new THREE.BoxGeometry(0.72,0.03,0.09),
             new THREE.MeshStandardMaterial({ color:0xe8f2fa, roughness:0.6 }));
-          step.position.set(0, 0.04, -0.52 + s*0.26);
+          step.position.set(0, 0.04, -0.96 + s*0.24);
           ramp.add(step);
         }
         [-0.36,0.36].forEach(sx=>{
-          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.04,0.3,1.44), rampMat);
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.04,0.3,2.26), rampMat);
           rail.position.set(sx,0.15,0);
           ramp.add(rail);
         });
-        ramp.position.set(item.x+0.5, item.y+0.52, item.z+0.5);
-        ramp.rotation.x = -Math.PI/4;
+        ramp.position.set(item.x+0.5, item.y+0.55, item.z+1);
+        ramp.rotation.x = -Math.atan(0.5);
         g.add(ramp);
       } else if (['bowl','bottle','igloo','bed','hay'].includes(item.type)){
         let mesh;
@@ -830,12 +831,12 @@
           const mound = new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12), M(0xbfa35e,1));
           mound.scale.set(1.02,0.34,0.6); mound.position.y = 0.38; mesh.add(mound);
           const strandCols = [0xc9b26a,0xa8b84e,0xd9c98a,0x8aa843,0xe3d29b];
-          for (let i=0;i<80;i++){
-            const len = 0.2+((i*37)%12)/30;
+          for (let i=0;i<55;i++){
+            const front = i % 4 === 0;
+            const len = front ? 0.14+((i*37)%8)/40 : 0.18+((i*37)%10)/36;
             const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.0075,0.0075,len,4), M(strandCols[i%5],1));
-            const front = i % 3 === 0;
-            strand.position.set(-0.27+((i*53)%55)/100, front?0.24+((i*29)%20)/100:0.44, front?0.2:-0.13+((i*29)%28)/100);
-            strand.rotation.set(front?1.1+((i*41)%30)/100:((i*41)%56-28)/57, 0, ((i*67)%64-32)/57);
+            strand.position.set(-0.26+((i*53)%53)/100, front?0.26+((i*29)%16)/100:0.43, front?0.2:-0.12+((i*29)%26)/100);
+            strand.rotation.set(front?0.85+((i*41)%20)/100:((i*41)%24-12)/57, 0, ((i*67)%28-14)/57);
             mesh.add(strand);
           }
           mesh.position.set(item.x+0.5, item.y+0.07, item.z+0.5);
@@ -1527,7 +1528,7 @@
         addItem('coroplast',x,1,z,{ zoneId:'z1' });
       });
       addItem('beamV',1,0,4); addItem('beamH',0,1,4,{ dir:'z' }); addItem('beamH',1,1,4,{ dir:'z' });
-      addItem('ramp',0,0,3);
+      addItem('ramp',0,0,2);
       // hinged door on the front, replacing one wall panel
       items = items.filter(i=>!(i.type==='wall' && i.x===1 && i.y===0 && i.z===6 && i.dir==='z'));
       addItem('door',1,0,6,{ dir:'z', outward:true, open:false });
