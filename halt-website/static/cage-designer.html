@@ -1,805 +1,907 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D C&amp;C Cage Builder | Helping All Little Things</title>
-<meta name="description" content="Design a C&C guinea pig cage in 3D: pick a size, add a loft, ramp, stand or lid, and see the floor space and materials you need.">
-<style>
-  :root {
-    --accent: #0f8a93;
-    --accent-dark: #0b6b72;
-    --ink: #22303a;
-    --muted: #5d6d78;
-    --bg: #f7f4ee;
-    --card: #ffffff;
-    --line: #e3ddd2;
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: var(--ink);
-    background: var(--bg);
-    display: flex;
-    height: 100dvh;
-    overflow: hidden;
-  }
-  #stage {
-    position: relative;
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 0;
-  }
-  #stage canvas { display: block; }
-  #hint {
-    position: absolute;
-    left: 12px;
-    bottom: 10px;
-    background: rgba(255,255,255,0.85);
-    color: var(--muted);
-    font-size: 12.5px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    pointer-events: none;
-  }
-  #loading {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--muted);
-    font-size: 15px;
-    text-align: center;
-    padding: 20px;
-  }
-  #panel {
-    flex: 0 0 332px;
-    background: var(--card);
-    border-left: 1px solid var(--line);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 18px 18px 26px;
-  }
-  #panel h1 { font-size: 19px; margin: 0 0 4px; }
-  #panel .sub { color: var(--muted); font-size: 13.5px; margin: 0 0 16px; line-height: 1.45; }
-  .group { margin-bottom: 18px; }
-  .group > .label {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
-  .presets button {
-    flex: 1 1 0;
-    padding: 9px 0;
-    font-size: 14.5px;
-    font-weight: 600;
-    border: 1.5px solid var(--line);
-    border-radius: 10px;
-    background: #fff;
-    color: var(--ink);
-    cursor: pointer;
-  }
-  .presets button.active { border-color: var(--accent); background: #e6f4f5; color: var(--accent-dark); }
-  .stepper-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 7px 0;
-  }
-  .stepper-row .name { font-size: 14.5px; }
-  .stepper-row .name small { display: block; color: var(--muted); font-size: 12px; }
-  .stepper { display: flex; align-items: center; gap: 10px; }
-  .stepper button {
-    width: 34px; height: 34px;
-    border-radius: 50%;
-    border: 1.5px solid var(--line);
-    background: #fff;
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-    color: var(--accent-dark);
-  }
-  .stepper button:disabled { opacity: 0.35; cursor: default; }
-  .stepper .val { font-weight: 700; font-size: 16px; min-width: 20px; text-align: center; }
-  .seg { display: flex; gap: 8px; }
-  .seg button {
-    flex: 1 1 0;
-    padding: 8px 4px;
-    font-size: 13.5px;
-    font-weight: 600;
-    border: 1.5px solid var(--line);
-    border-radius: 10px;
-    background: #fff;
-    color: var(--ink);
-    cursor: pointer;
-  }
-  .seg button.active { border-color: var(--accent); background: #e6f4f5; color: var(--accent-dark); }
-  .seg button:disabled { opacity: 0.4; cursor: default; }
-  .toggle-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 7px 0;
-    font-size: 14.5px;
-  }
-  .switch { position: relative; width: 46px; height: 27px; flex: 0 0 auto; }
-  .switch input { opacity: 0; width: 0; height: 0; }
-  .switch .track {
-    position: absolute; inset: 0;
-    background: #cfd8dc;
-    border-radius: 999px;
-    transition: background 0.15s;
-    cursor: pointer;
-  }
-  .switch .track::after {
-    content: "";
-    position: absolute;
-    top: 3px; left: 3px;
-    width: 21px; height: 21px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
-    transition: transform 0.15s;
-  }
-  .switch input:checked + .track { background: var(--accent); }
-  .switch input:checked + .track::after { transform: translateX(19px); }
-  .swatches { display: flex; gap: 9px; flex-wrap: wrap; }
-  .swatches button {
-    width: 34px; height: 34px;
-    border-radius: 50%;
-    border: 2px solid var(--line);
-    cursor: pointer;
-    padding: 0;
-  }
-  .swatches button.active { border-color: var(--accent); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
-  #readout {
-    background: #f2f7f7;
-    border: 1px solid #d7e8e9;
-    border-radius: 14px;
-    padding: 14px 16px;
-    font-size: 14px;
-    line-height: 1.5;
-  }
-  #readout .big { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
-  #readout .guide { color: var(--accent-dark); font-weight: 600; margin-bottom: 10px; }
-  #readout .guide.warn { color: #b3541e; }
-  #readout ul { margin: 6px 0 0; padding-left: 18px; }
-  #readout li { margin: 2px 0; }
-  #readout .note { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
-  @media (max-width: 900px) {
-    body { flex-direction: column; }
-    #stage {
-      flex: 0 0 46%;
-      margin: 12px 14px 0;
-      border-radius: 16px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Guinea Pig C&C Cage Designer</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --accent: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden; }
+    .app-shell { max-width: 1480px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Responsive Viewport */
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 62vh;
+      min-height: 460px;
+      max-height: 760px;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f1f5f9 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 2px 14px rgba(34,48,58,0.10);
-      background: var(--bg);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
-    #panel {
-      flex: 1 1 auto;
-      border-left: none;
-      border-top: 1px solid var(--line);
-      margin-top: 12px;
-      padding-top: 14px;
+    @media (max-width: 768px) {
+      .app-shell { padding: 8px 14px; } /* Side scroll gutters for easy mobile scrolling */
+      .viewport-wrap { height: 48vh; min-height: 310px; max-height: 420px; }
     }
-  }
-</style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  }
-}
-</script>
+    #three-canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
+
+    /* Pinned Cage Zones HUD */
+    .hud-zones {
+      position: absolute; top: 12px; left: 12px; z-index: 10;
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      max-width: 290px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); font-size: 12px;
+    }
+    .hud-zones h4 { margin: 0 0 6px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+    .zone-pill { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px; border-radius: 6px; margin-bottom: 4px; background: #f8fafc; border: 1px solid #e2e8f0; }
+    .zone-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Floating View & Elevation Pill */
+    .hud-view {
+      position: absolute; top: 12px; right: 12px; z-index: 10;
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px;
+      display: flex; flex-direction: column; gap: 6px; font-size: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .hud-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+    /* Hands-On Tutorial Coach Banner */
+    .coach-banner {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 15;
+      width: 92%; max-width: 640px; background: #1e293b; color: #fff;
+      border-radius: 12px; padding: 12px 16px; display: none; align-items: center;
+      justify-content: space-between; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      transition: background 0.25s ease;
+    }
+    .coach-banner.completed { background: var(--success); }
+    .coach-banner.active { display: flex; }
+
+    /* Bottom Control Dock */
+    .control-dock {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .dock-top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border);
+      background: #f8fafc; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .tool-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tool-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
+      border-radius: 8px; border: 1px solid var(--border); background: #fff;
+      cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.15s;
+    }
+    .tool-btn:hover { border-color: var(--primary); background: #eff6ff; }
+    .tool-btn.active { background: #dbeafe; border-color: var(--primary); color: var(--primary-hover); font-weight: 600; }
+    .keycap {
+      display: inline-block; padding: 1px 6px; font-size: 11px; font-weight: 700;
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-bottom-width: 2px;
+      border-radius: 4px; color: #334155; font-family: monospace;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+    /* Materials Bar */
+    .bom-strip {
+      display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted);
+      background: #f8fafc; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .bom-strip strong { color: var(--text); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 16px; max-width: 720px; width: 100%;
+      max-height: 88vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .menu-section { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #f8fafc; }
+    .menu-section h3 { margin: 0 0 8px; font-size: 15px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    input[type="number"], input[type="text"], select {
+      padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; width: 100%;
+    }
+  </style>
 </head>
 <body>
-  <div id="stage">
-    <div id="loading">Loading the 3D cage builder…</div>
-    <div id="hint">Drag to rotate · Pinch or scroll to zoom</div>
-  </div>
+<div class="app-shell">
+  <!-- TOP 3D VIEWPORT -->
+  <div class="viewport-wrap" id="viewport-wrap">
+    <canvas id="three-canvas"></canvas>
 
-  <div id="panel">
-    <h1>3D C&amp;C Cage Builder</h1>
-    <p class="sub">C&amp;C cages are wire storage grids (14&quot; each) with a coroplast base. Pick a size, add a loft or stand, and see what you need to build it.</p>
-
-    <div class="group">
-      <div class="label">Popular sizes</div>
-      <div class="presets" id="presets">
-        <button data-l="3" data-w="2">2×3</button>
-        <button data-l="4" data-w="2">2×4</button>
-        <button data-l="5" data-w="2">2×5</button>
-        <button data-l="6" data-w="2">2×6</button>
-      </div>
+    <!-- Pinned Cage Zones & Capacity HUD -->
+    <div class="hud-zones">
+      <h4>
+        <span>🐹 Cage Zones & Capacity</span>
+        <button class="tool-btn btn-sm" onclick="switchTab('zones')">Edit</button>
+      </h4>
+      <div id="hud-zones-list"></div>
+      <div style="font-size:11px;color:#64748b;margin-top:4px;">Guideline: 7.5 sq ft (1st pig) + 3 sq ft/extra</div>
     </div>
 
-    <div class="group">
-      <div class="label">Base size (in grids)</div>
-      <div class="stepper-row">
-        <div class="name">Length<small>grids long</small></div>
-        <div class="stepper">
-          <button id="lenMinus" aria-label="Shorter">−</button>
-          <span class="val" id="lenVal">4</span>
-          <button id="lenPlus" aria-label="Longer">+</button>
-        </div>
+    <!-- Collapsible View & Elevation HUD -->
+    <div class="hud-view">
+      <div class="hud-row" style="justify-content:space-between;">
+        <strong>Level: <span id="level-label">1</span> / 8</strong>
+        <button class="tool-btn btn-sm" onclick="toggleViewControls()" id="collapse-view-btn">Hide</button>
       </div>
-      <div class="stepper-row">
-        <div class="name">Width<small>grids wide</small></div>
-        <div class="stepper">
-          <button id="widMinus" aria-label="Narrower">−</button>
-          <span class="val" id="widVal">2</span>
-          <button id="widPlus" aria-label="Wider">+</button>
+      <div id="view-controls-body">
+        <div class="hud-row" style="margin-bottom:4px;">
+          <button class="tool-btn btn-sm" onclick="changeLevel(-1)">▼ Down</button>
+          <button class="tool-btn btn-sm" onclick="changeLevel(1)">▲ Up</button>
+          <button class="tool-btn btn-sm" id="isolate-btn" onclick="toggleIsolate()">Isolate</button>
+        </div>
+        <div class="hud-row">
+          <button class="tool-btn btn-sm" onclick="setCameraPreset('iso')">3D Iso</button>
+          <button class="tool-btn btn-sm" onclick="setCameraPreset('top')">Top</button>
+          <button class="tool-btn btn-sm" onclick="setCameraPreset('front')">Front</button>
         </div>
       </div>
     </div>
 
-    <div class="group">
-      <div class="label">Loft (upper level)</div>
-      <div class="seg" id="loftSeg">
-        <button data-loft="0">None</button>
-        <button data-loft="1">1 grid deep</button>
-        <button data-loft="2">2 grids deep</button>
+    <!-- Self-Paced Hands-On Interactive Tutorial Coach -->
+    <div class="coach-banner" id="coach-banner">
+      <div>
+        <div style="font-size:11px;text-transform:uppercase;opacity:0.8;" id="coach-step-num">Step 1 of 5</div>
+        <div style="font-weight:600;font-size:14px;" id="coach-text">Drag on the 3D canvas to orbit and tilt your view.</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button class="tool-btn btn-sm" onclick="endTutorial()">Exit</button>
+        <button class="tool-btn btn-sm btn-primary" id="coach-next-btn" onclick="nextTutorialStep()">Next →</button>
       </div>
     </div>
-
-    <div class="group">
-      <div class="toggle-row"><span>Stand with storage</span>
-        <label class="switch"><input type="checkbox" id="standToggle"><span class="track"></span></label>
-      </div>
-      <div class="toggle-row"><span>Lid</span>
-        <label class="switch"><input type="checkbox" id="lidToggle"><span class="track"></span></label>
-      </div>
-      <div class="toggle-row"><span>Loft support beams</span>
-        <label class="switch"><input type="checkbox" id="beamToggle" checked><span class="track"></span></label>
-      </div>
-      <div class="toggle-row"><span>Show guinea pigs</span>
-        <label class="switch"><input type="checkbox" id="pigToggle" checked><span class="track"></span></label>
-      </div>
-    </div>
-
-    <div class="group">
-      <div class="label">Grid color</div>
-      <div class="swatches" id="gridSwatches"></div>
-    </div>
-
-    <div class="group">
-      <div class="label">Coroplast color</div>
-      <div class="swatches" id="coroSwatches"></div>
-    </div>
-
-    <div id="readout"></div>
   </div>
+
+  <!-- BOTTOM CONTROL & SETTINGS DOCK -->
+  <div class="control-dock">
+    <div class="dock-top-bar">
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="structure" onclick="switchTab('structure')">1. Structure</button>
+        <button class="tab-btn" data-tab="doors" onclick="switchTab('doors')">2. Doors & Ramps</button>
+        <button class="tab-btn" data-tab="accessories" onclick="switchTab('accessories')">3. Accessories</button>
+        <button class="tab-btn" data-tab="zones" onclick="switchTab('zones')">4. Cage Zones</button>
+      </div>
+      <div class="tool-grid">
+        <button class="tool-btn" onclick="openMenuModal()">☰ Menu & Tutorial</button>
+        <button class="tool-btn" id="fastener-btn" onclick="toggleFastener()">🔗 Fasteners: Connectors</button>
+        <button class="tool-btn" onclick="undo()" title="Ctrl+Z">↩ Undo</button>
+        <button class="tool-btn" onclick="redo()" title="Ctrl+Y">↪ Redo</button>
+        <button class="tool-btn" onclick="openHelpModal()">❓ Help</button>
+        <button class="tool-btn btn-danger" onclick="confirmClear()">🗑 Clear All</button>
+        <button class="tool-btn btn-success" onclick="finishAndPopulate()">✅ Done (Add Pigs & Share)</button>
+      </div>
+    </div>
+
+    <!-- Tab Panels -->
+    <div id="tab-structure" class="tool-grid">
+      <button class="tool-btn active" data-tool="wall" onclick="selectTool('wall')" title="Press key 1 for Grid Wall"><span class="keycap">1</span> Grid Wall</button>
+      <button class="tool-btn" data-tool="acrylic" onclick="selectTool('acrylic')" title="Press key 2 for Clear Acrylic Panel"><span class="keycap">2</span> Clear Acrylic</button>
+      <button class="tool-btn" data-tool="gridFloor" onclick="selectTool('gridFloor')" title="Press key 3 for Grid Flooring"><span class="keycap">3</span> Grid Floor</button>
+      <button class="tool-btn" data-tool="coroplast" onclick="selectTool('coroplast')" title="Press key 4 for Coroplast Sheet"><span class="keycap">4</span> Coroplast Base</button>
+      <button class="tool-btn" data-tool="beamV" onclick="selectTool('beamV')" title="Press key 5 for Vertical Support Beam"><span class="keycap">5</span> Vertical Support Beam</button>
+      <button class="tool-btn" data-tool="beamH" onclick="selectTool('beamH')" title="Press key 6 for Horizontal Support Beam"><span class="keycap">6</span> Horizontal Support Beam</button>
+      <button class="tool-btn" data-tool="erase" onclick="selectTool('erase')" title="Press key 7 to Erase"><span class="keycap">7</span> Erase</button>
+    </div>
+
+    <div id="tab-doors" class="tool-grid" style="display:none;">
+      <button class="tool-btn" data-tool="door" onclick="selectTool('door')" title="Press key 1 for Zip-Tie Door"><span class="keycap">1</span> Zip-Tie Door (w/ Binder Clip)</button>
+      <button class="tool-btn" onclick="flipDoorDirection()">⇄ Swing: <span id="swing-dir-label">Outward</span></button>
+      <button class="tool-btn" data-tool="ramp" onclick="selectTool('ramp')" title="Press key 2 for Gentle Ramp"><span class="keycap">2</span> Gentle Ramp (Auto-Cuts Coroplast)</button>
+      <button class="tool-btn" data-tool="erase" onclick="selectTool('erase')" title="Press key 3 to Erase"><span class="keycap">3</span> Erase</button>
+      <span style="font-size:12px;color:#64748b;">Tip: Press & hold (long-click) any door to unclip and swing open/closed.</span>
+    </div>
+
+    <div id="tab-accessories" class="tool-grid" style="display:none;">
+      <button class="tool-btn" data-tool="bowl" onclick="selectTool('bowl')" title="Press key 1 for Food Bowl"><span class="keycap">1</span> Food Bowl</button>
+      <button class="tool-btn" data-tool="bottle" onclick="selectTool('bottle')" title="Press key 2 for Side Water Bottle"><span class="keycap">2</span> Side Water Bottle</button>
+      <button class="tool-btn" data-tool="igloo" onclick="selectTool('igloo')" title="Press key 3 for Igloo"><span class="keycap">3</span> Igloo Hide</button>
+      <button class="tool-btn" data-tool="bed" onclick="selectTool('bed')" title="Press key 4 for Cozy Bed"><span class="keycap">4</span> Cozy Bed</button>
+      <button class="tool-btn" data-tool="hay" onclick="selectTool('hay')" title="Press key 5 for Hay Box"><span class="keycap">5</span> Hay Box</button>
+      <button class="tool-btn" data-tool="erase" onclick="selectTool('erase')" title="Press key 6 to Erase"><span class="keycap">6</span> Erase</button>
+    </div>
+
+    <div id="tab-zones" class="tool-grid" style="display:none;">
+      <button class="tool-btn" data-tool="assignZone" onclick="selectTool('assignZone')" title="Click Coroplast tiles to assign to active cage">🖌 Paint Coroplast to Cage</button>
+      <select id="active-zone-select" style="width:auto;" onchange="activeZoneId = this.value"></select>
+      <button class="tool-btn" onclick="addNewZone()">+ Add New Cage Zone</button>
+      <div id="zone-editors" style="display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-top:4px;"></div>
+    </div>
+
+    <!-- Live Bill of Materials -->
+    <div class="bom-strip" id="bom-strip"></div>
+  </div>
+</div>
+
+<!-- 3-SECTION MENU & TUTORIAL MODAL -->
+<div class="modal-backdrop open" id="menu-modal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:19px;">🐹 3D Guinea Pig C&C Cage Planner</h2>
+      <button class="tool-btn btn-sm" onclick="closeModal('menu-modal')">✕ Close</button>
+    </div>
+
+    <!-- Section 1: Welcome & Interactive Tutorial -->
+    <div class="menu-section">
+      <h3>1. Welcome & Hands-On Walkthrough</h3>
+      <p style="margin:0 0 10px;font-size:13px;color:#475569;">Build multi-level C&C setups up to 24×24 panels wide and 8 panels high. Try the live coach to practice right on the 3D cage.</p>
+      <button class="tool-btn btn-primary" onclick="startTutorial()">▶ Start Hands-On Interactive Tutorial</button>
+    </div>
+
+    <!-- Section 2: Size, Units & Workspace Setup -->
+    <div class="menu-section">
+      <h3>2. Size, Units & Workspace Setup</h3>
+      <div class="grid-2">
+        <div>
+          <label style="font-size:12px;font-weight:600;">Measurement System</label>
+          <select id="unit-select" onchange="setUnitSystem(this.value)">
+            <option value="imperial">Customary (Inches / Sq Ft)</option>
+            <option value="metric">Metric (cm / Sq Meters)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;">Optional Room Boundary (<span class="unit-dim-label">in</span>)</label>
+          <div style="display:flex;gap:6px;">
+            <input type="number" id="room-w" placeholder="Width (e.g. 84)" onchange="updateRoomBoundary()" />
+            <input type="number" id="room-l" placeholder="Length (e.g. 56)" onchange="updateRoomBoundary()" />
+          </div>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;">Base Cage Panels (W × L, max 24×24)</label>
+          <div style="display:flex;gap:6px;">
+            <input type="number" id="base-w" value="2" min="1" max="24" />
+            <input type="number" id="base-l" value="4" min="1" max="24" />
+            <button class="tool-btn btn-sm btn-primary" onclick="applyBaseDimensions()">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Starter Layouts -->
+    <div class="menu-section" style="margin-bottom:0;">
+      <h3>3. Starter Layouts</h3>
+      <div class="tool-grid">
+        <button class="tool-btn" onclick="loadPreset('2x4')">Standard 2×4 (1–2 Pigs)</button>
+        <button class="tool-btn" onclick="loadPreset('2x5loft')">2×5 with Loft & Ramp</button>
+        <button class="tool-btn" onclick="loadPreset('stacked')">Stacked Double 2×4</button>
+        <button class="tool-btn" onclick="loadPreset('blank')">Blank Canvas</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCHABLE HELP MODAL -->
+<div class="modal-backdrop" id="help-modal">
+  <div class="modal-card" style="max-width:520px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">🔍 Search Features & Shortcuts</h3>
+      <button class="tool-btn btn-sm" onclick="closeModal('help-modal')">✕</button>
+    </div>
+    <input type="text" id="help-search" placeholder="Type a feature (e.g. beam, door, ramp, acrylic, zone, metric)..." oninput="renderHelpList()" style="margin-bottom:10px;" />
+    <div id="help-results" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+</div>
+
+<!-- DONE & SHARE SUMMARY MODAL -->
+<div class="modal-backdrop" id="done-modal">
+  <div class="modal-card" style="max-width:540px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">🐹 Your Guinea Pigs Moved In!</h3>
+      <button class="tool-btn btn-sm" onclick="closeModal('done-modal')">✕</button>
+    </div>
+    <div id="share-summary-text" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:13px;margin-bottom:12px;white-space:pre-line;"></div>
+    <div class="tool-grid">
+      <button class="tool-btn btn-primary" onclick="copyShareSummary()">📋 Copy Setup Summary</button>
+      <button class="tool-btn" onclick="closeModal('done-modal')">Back to Editing</button>
+    </div>
+  </div>
+</div>
 
 <script>
-  // If the 3D library cannot load, say so instead of spinning forever.
-  setTimeout(function () {
-    var el = document.getElementById('loading');
-    if (el && !window.__cageBuilderReady) {
-      el.textContent = 'The 3D builder could not load. Check your connection and refresh the page.';
-    }
-  }, 9000);
-</script>
+  // Core State (1 grid = 14 inches / 35.56 cm)
+  const MAX_W = 24, MAX_L = 24, MAX_H = 8;
+  let unitSystem = 'imperial';
+  let currentLevel = 0;
+  let isolateLevel = false;
+  let activeTool = 'wall';
+  let fastenerType = 'connectors'; // 'connectors' | 'zipties'
+  let doorSwingOutward = true;
+  let activeZoneId = 'z1';
+  let zones = [{ id: 'z1', name: 'Main Cage', color: '#38bdf8', pigs: 2 }];
+  let items = []; // { id, type, x, y, z, dir, open, zoneId }
+  let pigMeshes = [];
+  let history = [];
+  let redoStack = [];
+  let roomBounds = null;
 
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  // Three.js Scene Setup
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 2, 0.1, 200);
+  camera.position.set(10, 9, 12);
 
-const G = 14; // one grid, inches
-const state = {
-  length: 4,
-  width: 2,
-  loft: 0,
-  stand: false,
-  lid: false,
-  beams: true,
-  pigs: true,
-  gridColor: '#2b2b2e',
-  coroColor: '#f2f2f2',
-};
+  const controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.target.set(2, 0.5, 2);
 
-const stage = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
-stage.appendChild(renderer.domElement);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+  dirLight.position.set(15, 25, 18);
+  scene.add(dirLight);
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color('#f7f4ee');
-scene.fog = new THREE.Fog('#f7f4ee', 260, 520);
+  const baseGrid = new THREE.GridHelper(24, 24, 0x94a3b8, 0xcbd5e1);
+  baseGrid.position.set(12, 0, 12);
+  scene.add(baseGrid);
 
-const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 1000);
-camera.position.set(72, 58, 86);
+  const buildGroup = new THREE.Group();
+  const roomGroup = new THREE.Group();
+  const ghostGroup = new THREE.Group();
+  scene.add(buildGroup, roomGroup, ghostGroup);
 
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.dampingFactor = 0.08;
-controls.enablePan = false;
-controls.minDistance = 34;
-controls.maxDistance = 260;
-controls.maxPolarAngle = Math.PI * 0.495;
+  // Ghost Preview Mesh
+  const ghostMat = new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.35 });
+  const ghostMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.08), ghostMat);
+  ghostGroup.add(ghostMesh);
 
-scene.add(new THREE.HemisphereLight('#ffffff', '#d8cfc0', 0.95));
-const sun = new THREE.DirectionalLight('#ffffff', 1.9);
-sun.position.set(70, 110, 45);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -95; sun.shadow.camera.right = 95;
-sun.shadow.camera.top = 95; sun.shadow.camera.bottom = -95;
-sun.shadow.camera.far = 320;
-sun.shadow.bias = -0.0004;
-scene.add(sun);
-
-const ground = new THREE.Mesh(
-  new THREE.CircleGeometry(240, 48),
-  new THREE.MeshStandardMaterial({ color: '#eae3d3', roughness: 1 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
-
-// One 14" wire grid panel, shared by every panel mesh.
-function makePanelGeometry() {
-  const parts = [];
-  const frame = 0.24, bar = 0.15;
-  const add = (w, h, d, x, y, z) => {
-    const g = new THREE.BoxGeometry(w, h, d);
-    g.translate(x, y, z);
-    parts.push(g);
-  };
-  add(G, frame, frame, 0, G / 2 - frame / 2, 0);
-  add(G, frame, frame, 0, -G / 2 + frame / 2, 0);
-  add(frame, G, frame, -G / 2 + frame / 2, 0, 0);
-  add(frame, G, frame, G / 2 - frame / 2, 0, 0);
-  for (let i = 1; i < 9; i++) {
-    const p = -G / 2 + (G / 9) * i;
-    add(bar, G - frame, bar, p, 0, 0);
-    add(G - frame, bar, bar, 0, p, 0);
+  function resizeRenderer() {
+    const wrap = document.getElementById('viewport-wrap');
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
   }
-  return mergeGeometries(parts);
-}
-const panelGeo = makePanelGeometry();
-const connectorGeo = new THREE.SphereGeometry(0.62, 14, 12);
-const gridMat = new THREE.MeshStandardMaterial({ color: state.gridColor, metalness: 0.55, roughness: 0.42 });
-const coroMat = new THREE.MeshStandardMaterial({ color: state.coroColor, roughness: 0.75 });
-const beamMat = new THREE.MeshStandardMaterial({ color: '#9aa3ab', metalness: 0.75, roughness: 0.35 });
+  window.addEventListener('resize', resizeRenderer);
+  resizeRenderer();
 
-let cageGroup = null;
-let stats = { panels: 0, connectors: 0 };
+  function saveHistory() {
+    history.push(JSON.stringify({ items, zones }));
+    if (history.length > 40) history.shift();
+    redoStack = [];
+  }
+  function undo() {
+    if (!history.length) return;
+    redoStack.push(JSON.stringify({ items, zones }));
+    const prev = JSON.parse(history.pop());
+    items = prev.items; zones = prev.zones;
+    renderAll();
+  }
+  function redo() {
+    if (!redoStack.length) return;
+    history.push(JSON.stringify({ items, zones }));
+    const next = JSON.parse(redoStack.pop());
+    items = next.items; zones = next.zones;
+    renderAll();
+  }
 
-function buildCage() {
-  if (cageGroup) {
-    scene.remove(cageGroup);
-    cageGroup.traverse((o) => {
-      if (o.geometry && o.geometry !== panelGeo && o.geometry !== connectorGeo) o.geometry.dispose();
+  // Build & Render Scene
+  function renderAll() {
+    while (buildGroup.children.length) buildGroup.remove(buildGroup.children[0]);
+    const rampTopCutouts = new Set();
+    items.filter(i => i.type === 'ramp').forEach(r => {
+      rampTopCutouts.add(`${r.x},${r.y + 1},${r.z}`);
     });
-  }
-  const group = new THREE.Group();
-  const L = state.length, W = state.width;
-  const loft = Math.min(state.loft, Math.max(0, L - 2));
-  const x0 = -L * G / 2, x1 = L * G / 2;
-  const z0 = -W * G / 2, z1 = W * G / 2;
-  const levelY = state.stand ? G : 0;
-  let panels = 0;
-  let beamCount = 0;
-  const connectorPts = new Set();
 
-  function panel(x, y, z, rotY = 0, rotX = 0) {
-    const m = new THREE.Mesh(panelGeo, gridMat);
-    m.position.set(x, y, z);
-    m.rotation.set(rotX, rotY, 0);
-    m.castShadow = true;
-    group.add(m);
-    panels++;
-    return m;
-  }
-  function connectorsAround(yBottom, yTop, xa, xb, za, zb) {
-    for (let x = xa; x <= xb + 0.01; x += G) {
-      connectorPts.add([x, yBottom, za]); connectorPts.add([x, yTop, za]);
-      connectorPts.add([x, yBottom, zb]); connectorPts.add([x, yTop, zb]);
-    }
-    for (let z = za + G; z < zb - 0.01; z += G) {
-      connectorPts.add([xa, yBottom, z]); connectorPts.add([xa, yTop, z]);
-      connectorPts.add([xb, yBottom, z]); connectorPts.add([xb, yTop, z]);
-    }
-  }
-  function tray(cx, cz, lenIn, widIn, bottomY) {
-    const wallH = 6, t = 0.32;
-    const mk = (w, h, d, x, y, z) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), coroMat);
-      m.position.set(x, y, z);
-      m.castShadow = true; m.receiveShadow = true;
-      group.add(m);
-    };
-    mk(lenIn, t, widIn, cx, bottomY + t / 2, cz);
-    mk(lenIn, wallH, t, cx, bottomY + wallH / 2, cz - widIn / 2 + t / 2);
-    mk(lenIn, wallH, t, cx, bottomY + wallH / 2, cz + widIn / 2 - t / 2);
-    mk(t, wallH, widIn, cx - lenIn / 2 + t / 2, bottomY + wallH / 2, cz);
-    mk(t, wallH, widIn, cx + lenIn / 2 - t / 2, bottomY + wallH / 2, cz);
-    return bottomY + t; // floor top
-  }
-  function perimeter(yCenter, xa, xb, za, zb) {
-    for (let x = xa + G / 2; x < xb - 0.01; x += G) {
-      panel(x, yCenter, za);
-      panel(x, yCenter, zb);
-    }
-    for (let z = za + G / 2; z < zb - 0.01; z += G) {
-      panel(xa, yCenter, z, Math.PI / 2);
-      panel(xb, yCenter, z, Math.PI / 2);
-    }
+    items.forEach(item => {
+      if (isolateLevel && item.y !== currentLevel) return;
+      const g = new THREE.Group();
+      g.userData.itemId = item.id;
+
+      if (item.type === 'wall' || item.type === 'acrylic' || item.type === 'door') {
+        const isAcrylic = item.type === 'acrylic';
+        const geo = new THREE.BoxGeometry(0.96, 0.96, isAcrylic ? 0.03 : 0.05);
+        const mat = isAcrylic
+          ? new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.38 })
+          : new THREE.MeshStandardMaterial({ color: item.type === 'door' ? 0x1e293b : 0x334155, wireframe: false });
+        const mesh = new THREE.Mesh(geo, mat);
+
+        if (item.type === 'door') {
+          // Pivot on left edge with zip-tie loops and opposite binder clip
+          const pivot = new THREE.Group();
+          mesh.position.set(0.48, 0.48, 0);
+          pivot.add(mesh);
+
+          // Zip-tie hinges
+          [0.2, 0.76].forEach(hy => {
+            const zt = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.012, 6, 12), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+            zt.position.set(0, hy, 0);
+            pivot.add(zt);
+          });
+          // Binder clip latch on opposite edge
+          const clip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.09), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+          clip.position.set(0.95, 0.5, 0);
+          pivot.add(clip);
+
+          if (item.open) pivot.rotation.y = item.outward ? -Math.PI * 0.45 : Math.PI * 0.45;
+          g.add(pivot);
+        } else {
+          mesh.position.set(0.5, 0.5, 0);
+          g.add(mesh);
+        }
+
+        // Fasteners at corners
+        const fColor = fastenerType === 'connectors' ? 0x0f172a : 0x64748b;
+        [[0,0],[1,0],[0,1],[1,1]].forEach(([cx, cy]) => {
+          const f = new THREE.Mesh(new THREE.SphereGeometry(fastenerType === 'connectors' ? 0.055 : 0.035), new THREE.MeshStandardMaterial({ color: fColor }));
+          f.position.set(cx, cy, 0);
+          g.add(f);
+        });
+
+        g.position.set(item.x, item.y, item.z);
+        if (item.dir === 'x') { g.rotation.y = Math.PI / 2; g.position.z += 1; }
+      } else if (item.type === 'gridFloor') {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.04, 0.98), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+        mesh.position.set(item.x + 0.5, item.y + 0.02, item.z + 0.5);
+        g.add(mesh);
+      } else if (item.type === 'coroplast') {
+        if (rampTopCutouts.has(`${item.x},${item.y},${item.z}`)) return; // Cutout opening for ramp
+        const zObj = zones.find(z => z.id === item.zoneId) || zones[0];
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.05, 0.96), new THREE.MeshStandardMaterial({ color: zObj.color }));
+        mesh.position.set(item.x + 0.5, item.y + 0.05, item.z + 0.5);
+        g.add(mesh);
+      } else if (item.type === 'beamV') {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.0, 0.08), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 }));
+        beam.position.set(item.x, item.y + 0.5, item.z);
+        g.add(beam);
+      } else if (item.type === 'beamH') {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 0.08), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 }));
+        beam.position.set(item.x + 0.5, item.y, item.z);
+        if (item.dir === 'x') { beam.rotation.y = Math.PI / 2; beam.position.set(item.x, item.y, item.z + 0.5); }
+        g.add(beam);
+      } else if (item.type === 'ramp') {
+        const ramp = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.05, 1.41), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+        ramp.position.set(item.x + 0.5, item.y + 0.52, item.z + 0.5);
+        ramp.rotation.x = -Math.PI / 4;
+        g.add(ramp);
+      } else if (['bowl','bottle','igloo','bed','hay'].includes(item.type)) {
+        const colors = { bowl: 0xef4444, bottle: 0x3b82f6, igloo: 0x8b5cf6, bed: 0xec4899, hay: 0x84cc16 };
+        const geo = item.type === 'igloo' ? new THREE.SphereGeometry(0.28, 12, 8, 0, Math.PI*2, 0, Math.PI/2)
+                  : item.type === 'bottle' ? new THREE.CylinderGeometry(0.08, 0.08, 0.35)
+                  : new THREE.CylinderGeometry(0.18, 0.22, 0.14);
+        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: colors[item.type] }));
+        mesh.position.set(item.x + 0.5, item.y + (item.type === 'bottle' ? 0.45 : 0.14), item.z + (item.type === 'bottle' ? 0.12 : 0.5));
+        g.add(mesh);
+      }
+      buildGroup.add(g);
+    });
+
+    updateZonesUI();
+    updateBOM();
   }
 
-  // Stand: a grid-high base with a grid floor, storage underneath.
-  if (state.stand) {
-    perimeter(G / 2, x0, x1, z0, z1);
-    for (let i = 0; i < L; i++)
-      for (let j = 0; j < W; j++)
-        panel(x0 + G / 2 + i * G, G - 0.12, z0 + G / 2 + j * G, 0, Math.PI / 2);
-    connectorsAround(0.5, G - 0.5, x0, x1, z0, z1);
+  // Raycast Interaction & Long-Click Door Handling
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  let pressTimer = null, longPressed = false, pointerDownPos = { x: 0, y: 0 };
+
+  function updateMouse(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
   }
 
-  // Base tray and walls.
-  const floorY = tray(0, 0, L * G - 1.2, W * G - 1.2, levelY);
-  perimeter(levelY + G / 2, x0, x1, z0, z1);
-  connectorsAround(levelY + 0.5, levelY + G - 0.5, x0, x1, z0, z1);
+  canvas.addEventListener('pointermove', (e) => {
+    updateMouse(e);
+    floorPlane.constant = -currentLevel;
+    raycaster.setFromCamera(mouse, camera);
+    const pt = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(floorPlane, pt)) {
+      const gx = Math.min(MAX_W - 1, Math.max(0, Math.floor(pt.x)));
+      const gz = Math.min(MAX_L - 1, Math.max(0, Math.floor(pt.z)));
+      const fx = pt.x - gx, fz = pt.z - gz;
+      const edgeDir = Math.min(fx, 1 - fx) < Math.min(fz, 1 - fz) ? 'x' : 'z';
 
-  // Loft at the left end, ramp down the back wall.
-  let rampEndX = x0;
-  if (loft > 0) {
-    const loftX1 = x0 + loft * G;
-    const loftFloorY = levelY + G;
-    for (let i = 0; i < loft; i++)
-      for (let j = 0; j < W; j++)
-        panel(x0 + G / 2 + i * G, loftFloorY - 0.12, z0 + G / 2 + j * G, 0, Math.PI / 2);
-    tray(x0 + loft * G / 2, 0, loft * G - 1.2, W * G - 1.2, loftFloorY);
-    // Support beams under the loft floor, spanning wall to wall at each
-    // grid line, so the upper level does not sag.
-    if (state.beams) {
-      for (let i = 1; i <= loft; i++) {
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, W * G), beamMat);
-        beam.position.set(x0 + i * G, loftFloorY - 0.72, 0);
-        beam.castShadow = true;
-        group.add(beam);
-        beamCount++;
+      if (['wall','acrylic','door','beamH'].includes(activeTool)) {
+        ghostMesh.scale.set(edgeDir === 'z' ? 1 : 0.08, activeTool === 'beamH' ? 0.1 : 1, edgeDir === 'x' ? 1 : 0.08);
+        ghostMesh.position.set(edgeDir === 'z' ? gx + 0.5 : (fx > 0.5 ? gx + 1 : gx), currentLevel + (activeTool === 'beamH' ? 0.05 : 0.5), edgeDir === 'x' ? gz + 0.5 : (fz > 0.5 ? gz + 1 : gz));
+      } else if (activeTool === 'beamV') {
+        ghostMesh.scale.set(0.12, 1, 0.12);
+        ghostMesh.position.set(Math.round(pt.x), currentLevel + 0.5, Math.round(pt.z));
+      } else {
+        ghostMesh.scale.set(0.95, 0.08, 0.95);
+        ghostMesh.position.set(gx + 0.5, currentLevel + 0.05, gz + 0.5);
+      }
+      ghostGroup.visible = true;
+    }
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    pointerDownPos = { x: e.clientX, y: e.clientY };
+    longPressed = false;
+    updateMouse(e);
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObjects(buildGroup.children, true);
+    if (hits.length) {
+      let obj = hits[0].object;
+      while (obj.parent && !obj.userData.itemId) obj = obj.parent;
+      const targetItem = items.find(i => i.id === obj.userData.itemId);
+      if (targetItem && targetItem.type === 'door') {
+        pressTimer = setTimeout(() => {
+          longPressed = true;
+          targetItem.open = !targetItem.open;
+          renderAll();
+        }, 450);
       }
     }
-    // Loft walls: end, both sides, and a railing across the inner edge
-    // with the back cell left open for the ramp.
-    for (let j = 0; j < W; j++) panel(x0, loftFloorY + G / 2, z0 + G / 2 + j * G, Math.PI / 2);
-    for (let i = 0; i < loft; i++) {
-      panel(x0 + G / 2 + i * G, loftFloorY + G / 2, z0);
-      panel(x0 + G / 2 + i * G, loftFloorY + G / 2, z1);
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    clearTimeout(pressTimer);
+    if (longPressed) return;
+    if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) return; // Was orbit drag
+    handleCanvasClick(e);
+  });
+
+  function handleCanvasClick(e) {
+    updateMouse(e);
+    raycaster.setFromCamera(mouse, camera);
+
+    if (activeTool === 'erase') {
+      const hits = raycaster.intersectObjects(buildGroup.children, true);
+      if (hits.length) {
+        let obj = hits[0].object;
+        while (obj.parent && !obj.userData.itemId) obj = obj.parent;
+        saveHistory();
+        items = items.filter(i => i.id !== obj.userData.itemId);
+        renderAll();
+      }
+      return;
     }
-    for (let j = 1; j < W; j++) panel(loftX1, loftFloorY + G / 2, z0 + G / 2 + j * G, Math.PI / 2);
-    connectorsAround(loftFloorY + 0.5, loftFloorY + G - 0.5, x0, loftX1, z0, z1);
 
-    // Ramp: coroplast slope with side walls, two grids of run.
-    const run = 2 * G;
-    rampEndX = loftX1 + run;
-    const slopeLen = Math.hypot(run, G);
-    const angle = Math.atan2(G, run);
-    const ramp = new THREE.Group();
-    const rampFloor = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 0.32, G - 2.4), coroMat);
-    rampFloor.castShadow = true; rampFloor.receiveShadow = true;
-    ramp.add(rampFloor);
-    for (const side of [-1, 1]) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 3.6, 0.32), coroMat);
-      wall.position.set(0, 1.8, side * (G - 2.4) / 2);
-      wall.castShadow = true;
-      ramp.add(wall);
+    floorPlane.constant = -currentLevel;
+    const pt = new THREE.Vector3();
+    if (!raycaster.ray.intersectPlane(floorPlane, pt)) return;
+    const gx = Math.min(MAX_W - 1, Math.max(0, Math.floor(pt.x)));
+    const gz = Math.min(MAX_L - 1, Math.max(0, Math.floor(pt.z)));
+    const fx = pt.x - gx, fz = pt.z - gz;
+    const edgeDir = Math.min(fx, 1 - fx) < Math.min(fz, 1 - fz) ? 'x' : 'z';
+
+    if (activeTool === 'assignZone') {
+      const tile = items.find(i => i.type === 'coroplast' && i.x === gx && i.y === currentLevel && i.z === gz);
+      if (tile) { saveHistory(); tile.zoneId = activeZoneId; renderAll(); }
+      return;
     }
-    ramp.position.set(loftX1 + run / 2, (loftFloorY + floorY) / 2 + 0.2, z0 + G / 2);
-    ramp.rotation.z = -angle;
-    group.add(ramp);
+
+    saveHistory();
+    const id = 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    if (['wall','acrylic','door','beamH'].includes(activeTool)) {
+      const wx = edgeDir === 'x' && fx > 0.5 ? gx + 1 : gx;
+      const wz = edgeDir === 'z' && fz > 0.5 ? gz + 1 : gz;
+      items.push({ id, type: activeTool, x: wx, y: currentLevel, z: wz, dir: edgeDir, outward: doorSwingOutward, open: false });
+      completeTutorialIf('wall');
+    } else if (activeTool === 'beamV') {
+      items.push({ id, type: 'beamV', x: Math.round(pt.x), y: currentLevel, z: Math.round(pt.z) });
+    } else {
+      items.push({ id, type: activeTool, x: gx, y: currentLevel, z: gz, zoneId: activeZoneId });
+      if (activeTool === 'coroplast') completeTutorialIf('floor');
+      if (activeTool === 'ramp') completeTutorialIf('ramp');
+    }
+    renderAll();
   }
 
-  // Lid: flat grids over the base, stepping up over the loft.
-  if (state.lid) {
-    for (let i = loft; i < L; i++)
-      for (let j = 0; j < W; j++)
-        panel(x0 + G / 2 + i * G, levelY + G + 0.12, z0 + G / 2 + j * G, 0, Math.PI / 2);
-    if (loft > 0)
-      for (let i = 0; i < loft; i++)
-        for (let j = 0; j < W; j++)
-          panel(x0 + G / 2 + i * G, levelY + 2 * G + 0.12, z0 + G / 2 + j * G, 0, Math.PI / 2);
-  }
-
-  // Connectors at every grid joint (deduplicated).
-  const seen = new Set();
-  for (const [x, y, z] of connectorPts) {
-    const key = `${x.toFixed(1)},${y.toFixed(1)},${z.toFixed(1)}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const m = new THREE.Mesh(connectorGeo, gridMat);
-    m.position.set(x, y, z);
-    group.add(m);
-  }
-  stats = { panels, connectors: seen.size, beams: beamCount, loft, floorY, levelY, rampEndX };
-
-  addAccessories(group, { L, W, x0, x1, z0, z1, floorY, loft, rampEndX });
-  if (state.pigs) addPigs(group, { L, W, x0, x1, z0, z1, floorY, loft, rampEndX });
-
-  cageGroup = group;
-  scene.add(group);
-}
-
-function addAccessories(group, d) {
-  // Hidey house at the far front corner.
-  const hidey = new THREE.Group();
-  const houseMat = new THREE.MeshStandardMaterial({ color: '#b98a5e', roughness: 0.9 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(13, 7.5, 10), houseMat);
-  body.position.y = 3.75;
-  body.castShadow = true; body.receiveShadow = true;
-  hidey.add(body);
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(14, 0.7, 11), houseMat);
-  roof.position.y = 7.85;
-  roof.castShadow = true;
-  hidey.add(roof);
-  const door = new THREE.Mesh(
-    new THREE.CircleGeometry(2.6, 24, 0, Math.PI),
-    new THREE.MeshStandardMaterial({ color: '#3a2c20', roughness: 1 })
-  );
-  door.position.set(0, 0.05, 5.02);
-  hidey.add(door);
-  hidey.position.set(d.x1 - 8.5, d.floorY, d.z1 - 6.5);
-  hidey.rotation.y = Math.PI;
-  group.add(hidey);
-
-  // Food bowl.
-  const bowl = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.1, 2.3, 1.7, 24),
-    new THREE.MeshStandardMaterial({ color: '#0f8a93', roughness: 0.5 })
-  );
-  bowl.position.set(d.x1 - 6, d.floorY + 0.85, d.z0 + 5.5);
-  bowl.castShadow = true;
-  group.add(bowl);
-
-  // Hay pile in the back corner of the open floor.
-  const hay = new THREE.Mesh(
-    new THREE.SphereGeometry(4.6, 18, 12),
-    new THREE.MeshStandardMaterial({ color: '#d9b96a', roughness: 1 })
-  );
-  hay.scale.set(1, 0.45, 1);
-  const hayX = Math.max(d.rampEndX + 6, d.x0 + 7);
-  hay.position.set(Math.min(hayX, d.x1 - 16), d.floorY + 1.4, d.z0 + 6);
-  hay.castShadow = true;
-  group.add(hay);
-}
-
-const pigPalettes = [
-  { body: '#f3ead9', head: '#8a5a3b' },
-  { body: '#3c3c40', head: '#f3ead9' },
-  { body: '#c98d5e', head: '#ffffff' },
-  { body: '#ffffff', head: '#d9a05b' },
-];
-function makePig(palette) {
-  const pig = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({ color: palette.body, roughness: 0.95 });
-  const headMat = new THREE.MeshStandardMaterial({ color: palette.head, roughness: 0.95 });
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(2.5, 4.6, 6, 16), bodyMat);
-  body.rotation.z = Math.PI / 2;
-  body.scale.set(1, 0.88, 1);
-  body.position.y = 2.3;
-  body.castShadow = true;
-  pig.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(2.25, 20, 16), headMat);
-  head.position.set(4.1, 2.5, 0);
-  head.castShadow = true;
-  pig.add(head);
-  for (const side of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 10), headMat);
-    ear.scale.set(0.45, 1, 0.8);
-    ear.position.set(3.3, 4.35, side * 1.55);
-    ear.rotation.x = side * 0.5;
-    pig.add(ear);
-    const eye = new THREE.Mesh(
-      new THREE.SphereGeometry(0.3, 10, 8),
-      new THREE.MeshStandardMaterial({ color: '#1c1c1e', roughness: 0.35 })
-    );
-    eye.position.set(5.35, 3.15, side * 1.65);
-    pig.add(eye);
-  }
-  const nose = new THREE.Mesh(
-    new THREE.SphereGeometry(0.62, 12, 10),
-    new THREE.MeshStandardMaterial({ color: '#e8a0a8', roughness: 0.7 })
-  );
-  nose.position.set(6.25, 2.15, 0);
-  pig.add(nose);
-  return pig;
-}
-function addPigs(group, d) {
-  const count = Math.max(1, recommendedPigs());
-  const openStart = d.loft > 0 ? d.rampEndX - 4 : d.x0 + 9;
-  const spots = [
-    { fx: 0.25, fz: 0.68, rot: -0.6 },
-    { fx: 0.62, fz: 0.3, rot: 2.4 },
-    { fx: 0.45, fz: 0.78, rot: 0.9 },
-    { fx: 0.8, fz: 0.62, rot: -2.2 },
-  ];
-  for (let i = 0; i < count; i++) {
-    const s = spots[i];
-    const pig = makePig(pigPalettes[i % pigPalettes.length]);
-    const px = openStart + (d.x1 - 9 - openStart) * s.fx;
-    const pz = d.z0 + (d.z1 - d.z0) * s.fz;
-    pig.position.set(px, d.floorY, THREE.MathUtils.clamp(pz, d.z0 + 4.5, d.z1 - 4.5));
-    pig.rotation.y = s.rot;
-    group.add(pig);
-  }
-}
-
-function floorSqFt() {
-  return ((state.length * G - 1) * (state.width * G - 1)) / 144;
-}
-function recommendedPigs() {
-  const sq = floorSqFt();
-  if (sq >= 15) return 4;
-  if (sq >= 12.5) return 3;
-  if (sq >= 10) return 2;
-  if (sq >= 7.5) return 1;
-  return 0;
-}
-
-function frameCage(keepDirection) {
-  const L = state.length, W = state.width;
-  const levelY = state.stand ? G : 0;
-  const target = new THREE.Vector3(0, levelY + G * 0.55, 0);
-  const span = Math.max(L, W) * G;
-  const dist = span * 1.5 + 34;
-  let dir;
-  if (keepDirection) {
-    dir = camera.position.clone().sub(controls.target).normalize();
-  } else {
-    dir = new THREE.Vector3(0.72, 0.55, 0.86).normalize();
-  }
-  controls.target.copy(target);
-  camera.position.copy(target).addScaledVector(dir, dist);
-  controls.update();
-}
-
-// ---------- Readout ----------
-const readout = document.getElementById('readout');
-function updateReadout() {
-  const L = state.length, W = state.width;
-  const sq = floorSqFt();
-  const pigs = recommendedPigs();
-  const lenIn = L * G, widIn = W * G;
-  let guide, warn = false;
-  if (pigs === 0) {
-    guide = 'Too small for even one guinea pig. The minimum is 7.5 sq ft (a 2×3).';
-    warn = true;
-  } else if (pigs === 1) {
-    guide = 'Comfortable for 1 guinea pig. A 2×4 is the sweet spot for a pair, and guinea pigs do best with a friend.';
-  } else {
-    guide = `Comfortable for ${pigs} guinea pigs.`;
-  }
-  const baseSheet = `${lenIn + 11}″ × ${widIn + 11}″`;
-  let materials = `
-    <li><strong>${stats.panels} grid panels</strong> (14″ wire storage grids, openings no bigger than 1.5″)</li>
-    <li><strong>About ${stats.connectors} connectors</strong>, or a bag of zip ties</li>
-    <li><strong>Coroplast:</strong> one piece about ${baseSheet} for the base`;
-  if (stats.loft > 0) {
-    materials += `, plus about ${stats.loft * G + 11}″ × ${widIn + 11}″ for the loft and ramp`;
-  }
-  materials += `</li>`;
-  if (stats.loft > 0 && stats.beams > 0) {
-    materials += `
-    <li><strong>${stats.beams} support beam${stats.beams > 1 ? 's' : ''}</strong> under the loft (metal bar or wood dowel) so the upper level does not sag</li>`;
-  }
-  readout.innerHTML = `
-    <div class="big">${W}×${L} grids · ${widIn}″ × ${lenIn}″</div>
-    <div>About <strong>${sq.toFixed(1)} sq ft</strong> of floor space</div>
-    <div class="guide${warn ? ' warn' : ''}">${guide}</div>
-    <div><strong>What you need</strong></div>
-    <ul>${materials}</ul>
-    <div class="note">A standard 4×8 ft coroplast sheet covers most builds. Loft space is a bonus on top; the base floor is what counts toward the minimum. Bigger is always better.</div>`;
-}
-
-// ---------- Controls wiring ----------
-function refresh(reframe) {
-  // Loft needs room for the ramp: at least 2 open grids.
-  const maxLoft = Math.max(0, state.length - 2);
-  if (state.loft > maxLoft) state.loft = maxLoft;
-  document.getElementById('lenVal').textContent = state.length;
-  document.getElementById('widVal').textContent = state.width;
-  document.getElementById('lenMinus').disabled = state.length <= 2;
-  document.getElementById('lenPlus').disabled = state.length >= 7;
-  document.getElementById('widMinus').disabled = state.width <= 2;
-  document.getElementById('widPlus').disabled = state.width >= 3;
-  document.querySelectorAll('#presets button').forEach((b) => {
-    b.classList.toggle('active', +b.dataset.l === state.length && +b.dataset.w === state.width);
-  });
-  document.querySelectorAll('#loftSeg button').forEach((b) => {
-    b.classList.toggle('active', +b.dataset.loft === state.loft);
-    b.disabled = +b.dataset.loft > maxLoft;
-  });
-  gridMat.color.set(state.gridColor);
-  coroMat.color.set(state.coroColor);
-  buildCage();
-  updateReadout();
-  if (reframe) frameCage(true);
-}
-
-document.querySelectorAll('#presets button').forEach((b) => {
-  b.addEventListener('click', () => {
-    state.length = +b.dataset.l;
-    state.width = +b.dataset.w;
-    refresh(true);
-  });
-});
-document.getElementById('lenMinus').addEventListener('click', () => { state.length--; refresh(true); });
-document.getElementById('lenPlus').addEventListener('click', () => { state.length++; refresh(true); });
-document.getElementById('widMinus').addEventListener('click', () => { state.width--; refresh(true); });
-document.getElementById('widPlus').addEventListener('click', () => { state.width++; refresh(true); });
-document.querySelectorAll('#loftSeg button').forEach((b) => {
-  b.addEventListener('click', () => { state.loft = +b.dataset.loft; refresh(false); });
-});
-document.getElementById('standToggle').addEventListener('change', (e) => { state.stand = e.target.checked; refresh(true); });
-document.getElementById('lidToggle').addEventListener('change', (e) => { state.lid = e.target.checked; refresh(false); });
-document.getElementById('beamToggle').addEventListener('change', (e) => { state.beams = e.target.checked; refresh(false); });
-document.getElementById('pigToggle').addEventListener('change', (e) => { state.pigs = e.target.checked; refresh(false); });
-
-function swatchRow(elId, colors, key) {
-  const el = document.getElementById(elId);
-  colors.forEach((c) => {
-    const b = document.createElement('button');
-    b.style.background = c.value;
-    b.title = c.name;
-    b.setAttribute('aria-label', c.name);
-    b.classList.toggle('active', state[key] === c.value);
-    b.addEventListener('click', () => {
-      state[key] = c.value;
-      el.querySelectorAll('button').forEach((x) => x.classList.remove('active'));
-      b.classList.add('active');
-      refresh(false);
+  // UI Helpers
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    ['structure','doors','accessories','zones'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = t === tab ? 'flex' : 'none';
     });
-    el.appendChild(b);
+    if (tab === 'zones') selectTool('assignZone');
+  }
+
+  function selectTool(tool) {
+    activeTool = tool;
+    document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+  }
+
+  function toggleFastener() {
+    fastenerType = fastenerType === 'connectors' ? 'zipties' : 'connectors';
+    document.getElementById('fastener-btn').textContent = `🔗 Fasteners: ${fastenerType === 'connectors' ? 'Connectors' : 'Heavy-Duty Zip Ties'}`;
+    renderAll();
+  }
+
+  function flipDoorDirection() {
+    doorSwingOutward = !doorSwingOutward;
+    document.getElementById('swing-dir-label').textContent = doorSwingOutward ? 'Outward' : 'Inward';
+  }
+
+  function changeLevel(delta) {
+    currentLevel = Math.min(MAX_H - 1, Math.max(0, currentLevel + delta));
+    document.getElementById('level-label').textContent = currentLevel + 1;
+    renderAll();
+  }
+
+  function toggleIsolate() {
+    isolateLevel = !isolateLevel;
+    document.getElementById('isolate-btn').classList.toggle('active', isolateLevel);
+    renderAll();
+  }
+
+  function toggleViewControls() {
+    const body = document.getElementById('view-controls-body');
+    const hidden = body.style.display === 'none';
+    body.style.display = hidden ? 'block' : 'none';
+    document.getElementById('collapse-view-btn').textContent = hidden ? 'Hide' : 'Show';
+  }
+
+  function setCameraPreset(preset) {
+    if (preset === 'top') camera.position.set(3, 14, 3.01);
+    else if (preset === 'front') camera.position.set(3, 3, 13);
+    else camera.position.set(9, 8, 11);
+    controls.update();
+  }
+
+  // Cage Zones & Square Footage Math (14"x14" grid = 1.361 sq ft / 0.1264 sq m)
+  function updateZonesUI() {
+    const hud = document.getElementById('hud-zones-list');
+    const sel = document.getElementById('active-zone-select');
+    const eds = document.getElementById('zone-editors');
+    hud.innerHTML = ''; sel.innerHTML = ''; eds.innerHTML = '';
+
+    zones.forEach(z => {
+      const tiles = items.filter(i => i.type === 'coroplast' && i.zoneId === z.id).length;
+      const sqFt = tiles * (14 * 14 / 144);
+      const areaVal = unitSystem === 'imperial' ? `${sqFt.toFixed(1)} sq ft` : `${(sqFt * 0.0929).toFixed(2)} m²`;
+      const reqSqFt = z.pigs > 0 ? 7.5 + (z.pigs - 1) * 3 : 0;
+      const ok = sqFt >= reqSqFt;
+
+      hud.innerHTML += `<div class="zone-pill">
+        <span style="display:flex;align-items:center;gap:6px;"><span class="zone-dot" style="background:${z.color}"></span><strong>${z.name}</strong></span>
+        <span>${areaVal} • ${z.pigs} 🐹 ${ok ? '✅' : '⚠️'}</span>
+      </div>`;
+
+      sel.innerHTML += `<option value="${z.id}" ${z.id === activeZoneId ? 'selected' : ''}>${z.name}</option>`;
+      eds.innerHTML += `<div style="display:flex;align-items:center;gap:6px;background:#f8fafc;padding:4px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;">
+        <span class="zone-dot" style="background:${z.color}"></span>
+        <input type="text" value="${z.name}" style="width:95px;" onchange="renameZone('${z.id}', this.value)" />
+        <span>Pigs:</span>
+        <input type="number" value="${z.pigs}" min="0" max="20" style="width:52px;" onchange="setZonePigs('${z.id}', this.value)" />
+      </div>`;
+    });
+  }
+
+  function addNewZone() {
+    const palette = ['#38bdf8','#f472b6','#34d399','#fbbf24','#a78bfa'];
+    const id = 'z' + (zones.length + 1);
+    zones.push({ id, name: 'Cage ' + (zones.length + 1), color: palette[zones.length % palette.length], pigs: 1 });
+    activeZoneId = id;
+    renderAll();
+  }
+  function renameZone(id, val) { const z = zones.find(x => x.id === id); if (z) { z.name = val; renderAll(); } }
+  function setZonePigs(id, val) { const z = zones.find(x => x.id === id); if (z) { z.pigs = parseInt(val) || 0; renderAll(); } }
+
+  function updateBOM() {
+    const count = t => items.filter(i => i.type === t).length;
+    const grids = count('wall') + count('gridFloor') + count('door');
+    const beams = count('beamV') + count('beamH');
+    document.getElementById('bom-strip').innerHTML = `
+      <span>Grids: <strong>${grids}</strong></span>
+      <span>Clear Acrylic: <strong>${count('acrylic')}</strong></span>
+      <span>Coroplast Tiles: <strong>${count('coroplast')}</strong></span>
+      <span>Support Beams: <strong>${beams}</strong></span>
+      <span>Ramps: <strong>${count('ramp')}</strong></span>
+      <span>Doors/Clips: <strong>${count('door')}</strong></span>
+      <span>${fastenerType === 'connectors' ? 'Connectors' : 'Zip Ties'}: <strong>${grids * 4}</strong></span>
+    `;
+  }
+
+  // Presets & Dimensions
+  function applyBaseDimensions() {
+    const w = Math.min(24, Math.max(1, parseInt(document.getElementById('base-w').value) || 2));
+    const l = Math.min(24, Math.max(1, parseInt(document.getElementById('base-l').value) || 4));
+    saveHistory();
+    items = [];
+    for (let x = 0; x < w; x++) {
+      for (let z = 0; z < l; z++) {
+        items.push({ id: `f_${x}_${z}`, type: 'coroplast', x, y: 0, z, zoneId: 'z1' });
+        if (z === 0) items.push({ id: `wn_${x}_${z}`, type: 'wall', x, y: 0, z: 0, dir: 'z' });
+        if (z === l - 1) items.push({ id: `ws_${x}_${z}`, type: 'wall', x, y: 0, z: l, dir: 'z' });
+        if (x === 0) items.push({ id: `ww_${x}_${z}`, type: 'wall', x: 0, y: 0, z, dir: 'x' });
+        if (x === w - 1) items.push({ id: `we_${x}_${z}`, type: 'wall', x: w, y: 0, z, dir: 'x' });
+      }
+    }
+    closeModal('menu-modal');
+    renderAll();
+  }
+
+  function loadPreset(name) {
+    if (items.length && !confirm('Replace your current cage with this starter layout?')) return;
+    if (name === 'blank') { saveHistory(); items = []; closeModal('menu-modal'); renderAll(); return; }
+    document.getElementById('base-w').value = 2;
+    document.getElementById('base-l').value = name === '2x5loft' ? 5 : 4;
+    applyBaseDimensions();
+    if (name === '2x5loft') {
+      items.push({ id: 'rf1', type: 'gridFloor', x: 0, y: 1, z: 4 }, { id: 'rf2', type: 'gridFloor', x: 1, y: 1, z: 4 });
+      items.push({ id: 'rc1', type: 'coroplast', x: 0, y: 1, z: 4, zoneId: 'z1' }, { id: 'rc2', type: 'coroplast', x: 1, y: 1, z: 4, zoneId: 'z1' });
+      items.push({ id: 'rmp1', type: 'ramp', x: 0, y: 0, z: 3 });
+      items.push({ id: 'bm1', type: 'beamV', x: 1, y: 0, z: 4 });
+      renderAll();
+    } else if (name === 'stacked') {
+      addNewZone();
+      for (let x = 0; x < 2; x++) for (let z = 0; z < 4; z++) {
+        items.push({ id: `sf_${x}_${z}`, type: 'gridFloor', x, y: 2, z });
+        items.push({ id: `sc_${x}_${z}`, type: 'coroplast', x, y: 2, z, zoneId: 'z2' });
+      }
+      renderAll();
+    }
+  }
+
+  function setUnitSystem(sys) {
+    unitSystem = sys;
+    document.querySelectorAll('.unit-dim-label').forEach(el => el.textContent = sys === 'imperial' ? 'in' : 'cm');
+    renderAll();
+  }
+
+  function updateRoomBoundary() {
+    while (roomGroup.children.length) roomGroup.remove(roomGroup.children[0]);
+    const rw = parseFloat(document.getElementById('room-w').value);
+    const rl = parseFloat(document.getElementById('room-l').value);
+    if (!rw || !rl) return;
+    const gridUnit = unitSystem === 'imperial' ? 14 : 35.56;
+    const gw = rw / gridUnit, gl = rl / gridUnit;
+    const box = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(gw, 0.05, gl)),
+      new THREE.LineBasicMaterial({ color: 0xef4444 })
+    );
+    box.position.set(gw / 2, 0.02, gl / 2);
+    roomGroup.add(box);
+  }
+
+  function confirmClear() {
+    if (confirm('Clear the entire workspace? This will remove all panels, floors, beams, and accessories.')) {
+      saveHistory(); items = []; renderAll();
+    }
+  }
+
+  // Self-Paced Green-Check Interactive Tutorial
+  const tutorialSteps = [
+    { key: 'orbit', text: '1. Click and drag on the 3D cage to orbit and inspect your view.' },
+    { key: 'wall', text: '2. Select Grid Wall (Key 1) and click an edge to place a wall panel.' },
+    { key: 'floor', text: '3. Select Coroplast Base (Key 4) and click a grid square to add flooring.' },
+    { key: 'ramp', text: '4. Open Doors & Ramps and place a Gentle Ramp to connect levels.' },
+    { key: 'done', text: '5. Click Done (Add Pigs & Share) to populate your guinea pigs!' }
+  ];
+  let tutIdx = -1;
+
+  function startTutorial() {
+    closeModal('menu-modal');
+    tutIdx = 0;
+    showTutorialStep();
+  }
+  function showTutorialStep() {
+    const banner = document.getElementById('coach-banner');
+    banner.classList.add('active');
+    banner.classList.remove('completed');
+    document.getElementById('coach-step-num').textContent = `Step ${tutIdx + 1} of ${tutorialSteps.length}`;
+    document.getElementById('coach-text').textContent = tutorialSteps[tutIdx].text;
+  }
+  function completeTutorialIf(key) {
+    if (tutIdx >= 0 && tutorialSteps[tutIdx].key === key) {
+      const banner = document.getElementById('coach-banner');
+      banner.classList.add('completed');
+      document.getElementById('coach-text').textContent = '✓ Great job! Click Next whenever you are ready.';
+    }
+  }
+  function nextTutorialStep() {
+    if (tutIdx < tutorialSteps.length - 1) { tutIdx++; showTutorialStep(); }
+    else endTutorial();
+  }
+  function endTutorial() {
+    tutIdx = -1;
+    document.getElementById('coach-banner').classList.remove('active');
+  }
+  controls.addEventListener('change', () => completeTutorialIf('orbit'));
+
+  // Searchable Help Launcher
+  const helpCatalog = [
+    { name: 'Vertical & Horizontal Support Beams', action: () => { switchTab('structure'); selectTool('beamV'); } },
+    { name: 'Clear Acrylic Viewing Panels', action: () => { switchTab('structure'); selectTool('acrylic'); } },
+    { name: 'Zip-Tie Swing Doors & Binder Clip Latch', action: () => { switchTab('doors'); selectTool('door'); } },
+    { name: 'Gentle Multi-Level Ramps (Auto Coroplast Cutout)', action: () => { switchTab('doors'); selectTool('ramp'); } },
+    { name: 'Connectors vs. Heavy-Duty Zip Ties Switch', action: () => toggleFastener() },
+    { name: 'Cage Zones & Square Footage Calculator', action: () => switchTab('zones') },
+    { name: 'Metric / Customary Units & Room Dimensions', action: () => openMenuModal() }
+  ];
+  function openHelpModal() { document.getElementById('help-modal').classList.add('open'); renderHelpList(); }
+  function renderHelpList() {
+    const q = document.getElementById('help-search').value.toLowerCase();
+    const box = document.getElementById('help-results');
+    box.innerHTML = '';
+    helpCatalog.filter(h => h.name.toLowerCase().includes(q)).forEach(h => {
+      const btn = document.createElement('button');
+      btn.className = 'tool-btn';
+      btn.style.justifyContent = 'space-between';
+      btn.innerHTML = `<span>${h.name}</span><span style="color:#2563eb;font-size:12px;">Open →</span>`;
+      btn.onclick = () => { closeModal('help-modal'); h.action(); };
+      box.appendChild(btn);
+    });
+  }
+
+  // Done: Populate Guinea Pigs & Share Summary
+  function finishAndPopulate() {
+    completeTutorialIf('done');
+    pigMeshes.forEach(p => scene.remove(p));
+    pigMeshes = [];
+    let summary = '🐹 My Custom 3D C&C Guinea Pig Cage Setup:\n';
+
+    zones.forEach(z => {
+      const tiles = items.filter(i => i.type === 'coroplast' && i.zoneId === z.id);
+      const sqFt = (tiles.length * 14 * 14 / 144).toFixed(1);
+      summary += `• ${z.name}: ${sqFt} sq ft (${z.pigs} guinea pigs)\n`;
+
+      for (let p = 0; p < z.pigs && tiles.length; p++) {
+        const t = tiles[p % tiles.length];
+        const pig = new THREE.Mesh(
+          new THREE.SphereGeometry(0.18, 12, 10),
+          new THREE.MeshStandardMaterial({ color: [0xd97706, 0xf8fafc, 0x78350f, 0x1e293b][p % 4] })
+        );
+        pig.scale.set(1.4, 0.85, 0.9);
+        pig.position.set(t.x + 0.5, t.y + 0.22, t.z + 0.5);
+        scene.add(pig);
+        pigMeshes.push(pig);
+      }
+    });
+
+    document.getElementById('share-summary-text').textContent = summary;
+    document.getElementById('done-modal').classList.add('open');
+  }
+  function copyShareSummary() {
+    navigator.clipboard.writeText(document.getElementById('share-summary-text').textContent);
+    alert('Setup summary copied to clipboard!');
+  }
+
+  function openMenuModal() { document.getElementById('menu-modal').classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  // Keyboard Shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+    const activeTab = document.querySelector('.tab-btn.active')?.dataset.tab;
+    const btns = document.querySelectorAll(`#tab-${activeTab} .tool-btn[data-tool]`);
+    const idx = parseInt(e.key) - 1;
+    if (idx >= 0 && idx < btns.length) btns[idx].click();
   });
-}
-swatchRow('gridSwatches', [
-  { name: 'Black grids', value: '#2b2b2e' },
-  { name: 'White grids', value: '#f4f4f4' },
-  { name: 'Grey grids', value: '#8d949c' },
-], 'gridColor');
-swatchRow('coroSwatches', [
-  { name: 'White coroplast', value: '#f2f2f2' },
-  { name: 'Light grey coroplast', value: '#c9ced4' },
-  { name: 'Blue coroplast', value: '#5b8fd6' },
-  { name: 'Pink coroplast', value: '#efa8c8' },
-  { name: 'Mint coroplast', value: '#9fd8c0' },
-  { name: 'Black coroplast', value: '#33373c' },
-], 'coroColor');
 
-// ---------- Resize + render loop ----------
-function resize() {
-  const w = stage.clientWidth, h = stage.clientHeight;
-  if (w === 0 || h === 0) return;
-  renderer.setSize(w, h);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-}
-new ResizeObserver(resize).observe(stage);
-resize();
-
-refresh(false);
-frameCage(false);
-document.getElementById('loading').remove();
-window.__cageBuilderReady = true;
-
-renderer.setAnimationLoop(() => {
-  controls.update();
-  renderer.render(scene, camera);
-});
+  // Animation Loop
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  loadPreset('2x4');
+  animate();
 </script>
 </body>
 </html>
