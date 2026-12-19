@@ -94,6 +94,7 @@
   .tool-section-label{font-size:12.5px;font-weight:700;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;margin:2px 2px 0;}
   .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;}
   @media (max-width:560px){.tool-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:640px){.tool-card .keycap{display:none;}}
   .tool-card{display:flex;align-items:center;gap:12px;text-align:left;background:#1e222c;border:1.5px solid var(--border);
     border-radius:999px;padding:10px 16px 10px 12px;cursor:pointer;color:var(--text);min-width:0;}
   .tool-card.active{background:var(--accent);border-color:var(--accent);color:var(--accent-text);}
@@ -148,9 +149,12 @@
   .stepper{display:inline-flex;align-items:center;gap:14px;background:#2c323f;border-radius:12px;padding:8px 14px;}
   .stepper button{background:none;border:none;color:var(--text);font-size:19px;cursor:pointer;padding:0 2px;line-height:1;}
   .stepper .v{font-weight:700;font-size:16px;min-width:18px;text-align:center;}
-  .room-row{display:flex;justify-content:space-between;align-items:center;gap:14px;}
-  .room-row .rt{font-size:15px;font-weight:600;line-height:1.35;}
-  .room-row .rs{color:var(--muted);font-size:14px;line-height:1.45;margin-top:3px;}
+  .room-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:nowrap;}
+  .settings-card .set-row{gap:8px;padding:6px 0;}
+  .settings-card .pill{padding:8px 14px;font-size:13.5px;}
+  .settings-card select,.settings-card input{padding:8px 10px;font-size:13.5px;}
+  .room-row .rt{font-size:14px;font-weight:600;line-height:1.3;}
+  .room-row .rs{color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px;}
   .layouts-label{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin:0 0 12px;line-height:1.5;}
   .layout-card{border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:10px;background:#20242f;position:relative;}
   .layout-card .pig-badge{position:absolute;top:16px;right:16px;border:1px solid var(--border);border-radius:999px;
@@ -242,7 +246,6 @@
     </div>
     <div class="level-row">
       <span class="level-chip" id="level-chip">Level 0</span>
-      <span class="hint-chip">Tap to place · Hold an item to move it · Two fingers to slide</span>
     </div>
     <div class="camera-pill" id="camera-pill">
       <button onclick="changeLevel(1)" title="Level up" aria-label="Level up">↑</button>
@@ -284,6 +287,39 @@
   </div>
 
   <div class="dock" id="dock">
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="structure" onclick="switchTab('structure')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>
+        Structure
+      </button>
+      <button class="tab-btn" data-tab="doors" onclick="switchTab('doors')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 20h5v-4.5h5V11h5V6.5h3"/></svg>
+        Doors
+      </button>
+      <button class="tab-btn" data-tab="items" onclick="switchTab('items')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+        Items
+      </button>
+      <button class="tab-btn" data-tab="zones" onclick="switchTab('zones')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5.2" cy="10.5" r="1.9"/><circle cx="9" cy="7.2" r="2.1"/><circle cx="14.8" cy="7.2" r="2.1"/><circle cx="18.6" cy="10.5" r="1.9"/></svg>
+        Zones
+      </button>
+    </div>
+
+    <div class="level-ctl">
+      <span class="lvl-name" id="lvl-name">Ground (Level<br>0)</span>
+      <button class="pill" onclick="fillLevel()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>
+        <span id="fill-label">Fill L0</span>
+      </button>
+      <span style="color:var(--muted);font-size:14.5px;">Isolate level</span>
+      <label class="switch"><input type="checkbox" id="isolate-toggle" onchange="toggleIsolate()"><span class="track"></span></label>
+      <input type="range" id="level-slider" min="0" max="7" step="1" value="0" oninput="setLevel(parseInt(this.value))">
+      <span id="level-num" style="font-weight:700;min-width:16px;text-align:center;">0</span>
+    </div>
+
+    <div id="tab-panels"></div>
+    <div class="bom-strip" id="bom-strip" style="display:none;"></div>
     <div class="pill-row">
       <button class="pill accent" onclick="openMenu()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3l9-8z"/></svg>
@@ -404,39 +440,6 @@
       </div>
     </div>
 
-    <div class="tabs" id="tabs">
-      <button class="tab-btn active" data-tab="structure" onclick="switchTab('structure')">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>
-        Structure
-      </button>
-      <button class="tab-btn" data-tab="doors" onclick="switchTab('doors')">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 20h5v-4.5h5V11h5V6.5h3"/></svg>
-        Doors
-      </button>
-      <button class="tab-btn" data-tab="items" onclick="switchTab('items')">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
-        Items
-      </button>
-      <button class="tab-btn" data-tab="zones" onclick="switchTab('zones')">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5.2" cy="10.5" r="1.9"/><circle cx="9" cy="7.2" r="2.1"/><circle cx="14.8" cy="7.2" r="2.1"/><circle cx="18.6" cy="10.5" r="1.9"/></svg>
-        Zones
-      </button>
-    </div>
-
-    <div class="level-ctl">
-      <span class="lvl-name" id="lvl-name">Ground (Level<br>0)</span>
-      <button class="pill" onclick="fillLevel()">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>
-        <span id="fill-label">Fill L0</span>
-      </button>
-      <span style="color:var(--muted);font-size:14.5px;">Isolate level</span>
-      <label class="switch"><input type="checkbox" id="isolate-toggle" onchange="toggleIsolate()"><span class="track"></span></label>
-      <input type="range" id="level-slider" min="0" max="7" step="1" value="0" oninput="setLevel(parseInt(this.value))">
-      <span id="level-num" style="font-weight:700;min-width:16px;text-align:center;">0</span>
-    </div>
-
-    <div id="tab-panels"></div>
-    <div class="bom-strip" id="bom-strip" style="display:none;"></div>
   </div>
 </div>
 
@@ -452,7 +455,7 @@
         <svg width="26" height="26" viewBox="0 0 24 24" fill="#2fbf71"><path d="M12 4L1 9l11 5 9-4.1V15h2V9L12 4z"/><path d="M5 11.5V16c0 1.7 3.1 3 7 3s7-1.3 7-3v-4.5l-7 3.2-7-3.2z"/></svg>
         Guided Interactive Walkthrough
       </h3>
-      <p>5 quick hands-on steps directly on your live 3D cage with automatic green checkmarks.</p>
+      <p>8 quick hands-on steps directly on your live 3D cage with automatic green checkmarks.</p>
       <button class="start-btn" onclick="startTutorial()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="#10222f"/><path d="M10 8l6 4-6 4V8z" fill="#a5d6f5"/></svg>
         Start Interactive Tutorial
@@ -460,17 +463,14 @@
     </div>
 
     <div class="settings-card">
-      <h3>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a5d6f5" stroke-width="2"><rect x="2.5" y="9" width="19" height="6.5" rx="1.5"/><path d="M6.5 9v3M10.5 9v3M14.5 9v3M18.5 9v3"/></svg>
+      <h3 style="display:flex;align-items:center;gap:8px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a5d6f5" stroke-width="2"><rect x="2.5" y="9" width="19" height="6.5" rx="1.5"/><path d="M6.5 9v3M10.5 9v3M14.5 9v3M18.5 9v3"/></svg>
         Size &amp; Settings
-      </h3>
-      <div class="set-row">
-        <span class="lab">Units:</span>
-        <select id="unit-select" onchange="setUnitSystem(this.value)" style="min-width:220px;">
-          <option value="imperial">Customary (in / ft²)</option>
-          <option value="metric">Metric (cm / m²)</option>
+        <select id="unit-select" onchange="setUnitSystem(this.value)" style="margin-left:auto;font-size:12.5px;padding:6px 8px;max-width:150px;">
+          <option value="imperial">in / ft²</option>
+          <option value="metric">cm / m²</option>
         </select>
-      </div>
+      </h3>
       <div class="set-row">
         <span class="lab" style="color:var(--text);font-weight:600;">Base Cage Size:</span>
         <span class="lab">L:</span>
@@ -489,7 +489,7 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 4v16M10 4v16M16 4v16M22 4v16M2 10h20M2 16h20" transform="scale(0.92) translate(1,1)"/></svg>
           <span id="build-base-label">Build 6×2 Base</span>
         </button>
-        <button class="load-link" style="margin-left:auto;" onclick="document.getElementById('room-inputs').style.display='flex'">
+        <button class="load-link" style="margin-left:auto;font-size:13.5px;" onclick="closeMenu();document.getElementById('size-panel').classList.add('open');document.getElementById('dock').scrollIntoView({behavior:'smooth'})">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>
           More Size &amp; Style Options
         </button>
@@ -503,8 +503,8 @@
       </div>
       <div class="set-row" id="room-inputs" style="display:none;">
         <span class="lab">Room (<span class="unit-dim-label">in</span>):</span>
-        <input type="number" id="room-w" placeholder="Width (e.g. 84)" style="width:150px;" onchange="updateRoomBoundary()">
-        <input type="number" id="room-l" placeholder="Length (e.g. 56)" style="width:150px;" onchange="updateRoomBoundary()">
+        <input type="number" id="room-w" placeholder="Width (e.g. 84)" style="width:118px;" onchange="updateRoomBoundary()">
+        <input type="number" id="room-l" placeholder="Length (e.g. 56)" style="width:118px;" onchange="updateRoomBoundary()">
       </div>
     </div>
 
@@ -1016,7 +1016,6 @@
           saveHistory();
           controls.enabled = false;
           if (navigator.vibrate) navigator.vibrate(30);
-          document.querySelector('.hint-chip').textContent = 'Moving: drag to a new spot, release to drop';
         }, 450);
       }
     }
@@ -1041,7 +1040,6 @@
       movingItem = null;
       completeTutorialIf('move');
       controls.enabled = true;
-      document.querySelector('.hint-chip').textContent = 'Tap to place · Hold an item to move it · Two fingers to slide';
       renderAll();
       return;
     }
