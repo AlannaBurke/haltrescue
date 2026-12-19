@@ -368,7 +368,7 @@
       </div>
       <div class="sub-card">
         <div class="sub-head">
-          <h4>Base-Level Footprint (Level 0)</h4>
+          <h4>Base-Level Footprint (Level 1)</h4>
           <span class="chip" id="footprint-chip">16.3 ft² · 84″ × 28″</span>
         </div>
         <div class="fp-pills" id="fp-pills"></div>
@@ -1419,12 +1419,12 @@
       controls.target.y += dy;
       controls.update();
     }
-    document.getElementById('level-chip').textContent = 'Level ' + currentLevel;
+    document.getElementById('level-chip').textContent = 'Level ' + (currentLevel+1);
     const cl=document.getElementById('cam-lvl'); if(cl) cl.textContent = 'L' + currentLevel;
     const ln=document.getElementById('level-num'); if(ln) ln.textContent = currentLevel;
     const ls=document.getElementById('level-slider'); if(ls) ls.value = currentLevel;
-    const fl=document.getElementById('fill-label'); if(fl) fl.textContent = 'Fill L' + currentLevel;
-    const lv=document.getElementById('lvl-name'); if(lv) lv.innerHTML = (currentLevel===0?'Ground (Level<br>0)':'Level '+currentLevel);
+    const fl=document.getElementById('fill-label'); if(fl) fl.textContent = 'Fill L' + (currentLevel+1);
+    const lv=document.getElementById('lvl-name'); if(lv) lv.innerHTML = 'Level '+(currentLevel+1);
     if (isolateLevel) renderAll();
   }
   function changeLevel(d){ setLevel(currentLevel + d); }
@@ -2097,7 +2097,7 @@
     }
   } catch(e){}
   if (!restored) loadPreset('2x6loft', true);
-  currentLevel = 0; setLevel(1);
+  currentLevel = 0; setLevel(0);
   autosaveReady = true;
   history = []; redoStack = []; syncUndoButtons();
   openMenu();
