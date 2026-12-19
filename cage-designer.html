@@ -314,8 +314,6 @@
       </button>
       <span style="color:var(--muted);font-size:14.5px;">Isolate level</span>
       <label class="switch"><input type="checkbox" id="isolate-toggle" onchange="toggleIsolate()"><span class="track"></span></label>
-      <input type="range" id="level-slider" min="0" max="7" step="1" value="0" oninput="setLevel(parseInt(this.value))">
-      <span id="level-num" style="font-weight:700;min-width:16px;text-align:center;">0</span>
     </div>
 
     <div id="tab-panels"></div>
@@ -1315,8 +1313,8 @@
     }
     document.getElementById('level-chip').textContent = 'Level ' + currentLevel;
     document.getElementById('cam-lvl').textContent = 'L' + currentLevel;
-    document.getElementById('level-num').textContent = currentLevel;
-    document.getElementById('level-slider').value = currentLevel;
+    const ln=document.getElementById('level-num'); if(ln) ln.textContent = currentLevel;
+    const ls=document.getElementById('level-slider'); if(ls) ls.value = currentLevel;
     document.getElementById('fill-label').textContent = 'Fill L' + currentLevel;
     document.getElementById('lvl-name').innerHTML =
       (currentLevel===0 ? 'Ground (Level<br>0)' : 'Level<br>' + currentLevel);
@@ -1769,7 +1767,7 @@
   // Tutorial
   const tutorialSteps = [
     { key:'orbit', title:'Step 1 · Look Around',
-      text:'Drag the cage to spin it. Pinch to zoom. Drag with two fingers together to slide along the cage.',
+      text:'Drag the cage to spin it. Pinch to zoom. Drag with two fingers to slide along it. The Level ↑ ↓ buttons at the top move you up and down between floors.',
       checkTitle:'Camera', checkText:'Drag the cage to rotate your view' },
     { key:'build', title:'Step 2 · Build Walls & Floor',
       text:'This practice cage is missing a front wall panel and a floor tile. In Structure, pick Wire Grid and tap the gap, then Coroplast for the missing tile.',
