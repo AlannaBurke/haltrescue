@@ -672,7 +672,12 @@
     document.getElementById('redo-btn').disabled = !redoStack.length;
   }
 
+  let autosaveReady = false;
   function renderAll(){
+    if (autosaveReady && !tutSavedBuild){
+      try { localStorage.setItem('halt-cage-design-v1', JSON.stringify(
+        { items, zones, baseSize, envSize, fastenerType, unitSystem, currentLevel })); } catch(e){}
+    }
     while (buildGroup.children.length) buildGroup.remove(buildGroup.children[0]);
     const rampCutouts = new Set(items.filter(i=>i.type==='ramp').map(r=>`${r.x},${r.y+1},${r.z+1}`));
     const coroCells = new Set(items.filter(i=>i.type==='coroplast').map(i=>`${i.x},${i.y},${i.z}`));
@@ -2049,7 +2054,21 @@
   renderLayoutCards();
   renderFootprintPills();
   renderTabPanel();
-  loadPreset('2x6loft', true);
+  let restored = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem('halt-cage-design-v1') || 'null');
+    if (saved && Array.isArray(saved.items) && saved.items.length){
+      items = saved.items; zones = saved.zones; baseSize = saved.baseSize;
+      envSize = saved.envSize; envelope = { L:envSize.L, W:envSize.W };
+      fastenerType = saved.fastenerType || 'connectors';
+      unitSystem = saved.unitSystem || 'imperial';
+      currentLevel = saved.currentLevel || 0;
+      drawBaseGrid(); renderAll(); frameCamera();
+      restored = true;
+    }
+  } catch(e){}
+  if (!restored) loadPreset('2x6loft', true);
+  autosaveReady = true;
   history = []; redoStack = []; syncUndoButtons();
   openMenu();
   animate();
