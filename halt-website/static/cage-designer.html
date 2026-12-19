@@ -231,14 +231,18 @@
     <canvas id="three-canvas"></canvas>
     <div class="topbar">
       <div id="zone-hud" style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:78%;"></div>
+      <div style="display:flex;gap:6px;align-items:flex-start;">
+      <button class="zones-btn" onclick="undo()" title="Undo" aria-label="Undo" style="width:44px;padding:0;justify-content:center;font-size:18px;">↩</button>
+      <button class="zones-btn" onclick="redo()" title="Redo" aria-label="Redo" style="width:44px;padding:0;justify-content:center;font-size:18px;">↪</button>
       <button class="zones-btn" onclick="switchTab('zones');document.getElementById('dock').scrollIntoView({behavior:'smooth'})">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>
         Zones
       </button>
+      </div>
     </div>
     <div class="level-row">
       <span class="level-chip" id="level-chip">Level 0</span>
-      <span class="hint-chip">Tap to place · Drag to rotate · Two fingers or Move to slide</span>
+      <span class="hint-chip">Tap to place · Hold an item to move it · Two fingers to slide</span>
     </div>
     <div class="camera-pill" id="camera-pill">
       <button onclick="changeLevel(1)" title="Level up" aria-label="Level up">↑</button>
@@ -974,6 +978,7 @@
     ghostGroup.visible = true;
   });
   canvas.addEventListener('pointerleave', ()=>{ ghostGroup.visible = false; });
+  let movingItem = null;
   canvas.addEventListener('pointerdown', e=>{
     pointerDownPos = { x:e.clientX, y:e.clientY };
     longPressed = false;
@@ -986,11 +991,41 @@
       const target = items.find(i=>i.id===obj.userData.itemId);
       if (target && target.type==='door'){
         pressTimer = setTimeout(()=>{ longPressed = true; target.open = !target.open; renderAll(); }, 450);
+      } else if (target && !moveMode){
+        pressTimer = setTimeout(()=>{
+          longPressed = true;
+          movingItem = target;
+          saveHistory();
+          controls.enabled = false;
+          if (navigator.vibrate) navigator.vibrate(30);
+          document.querySelector('.hint-chip').textContent = 'Moving: drag to a new spot, release to drop';
+        }, 450);
       }
+    }
+  });
+  canvas.addEventListener('pointermove', e=>{
+    if (Math.hypot(e.clientX-pointerDownPos.x, e.clientY-pointerDownPos.y) > 10 && !movingItem)
+      clearTimeout(pressTimer);
+    if (!movingItem) return;
+    updateMouse(e);
+    const pt = floorPoint();
+    if (!pt) return;
+    const gx = Math.min(envelope.W-1, Math.max(0, Math.floor(pt.x)));
+    const gz = Math.min(envelope.L-1, Math.max(0, Math.floor(pt.z)));
+    if (gx !== movingItem.x || gz !== movingItem.z){
+      movingItem.x = gx; movingItem.z = gz;
+      renderAll();
     }
   });
   canvas.addEventListener('pointerup', e=>{
     clearTimeout(pressTimer);
+    if (movingItem){
+      movingItem = null;
+      controls.enabled = true;
+      document.querySelector('.hint-chip').textContent = 'Tap to place · Hold an item to move it · Two fingers to slide';
+      renderAll();
+      return;
+    }
     if (longPressed || moveMode) return;
     if (Math.hypot(e.clientX-pointerDownPos.x, e.clientY-pointerDownPos.y) > 6) return;
     handleCanvasClick(e);
