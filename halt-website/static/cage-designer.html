@@ -648,6 +648,7 @@
     syncUndoButtons();
   }
   function undo(){
+    completeTutorialIf('undo');
     if (!history.length) return;
     redoStack.push(JSON.stringify({ items, zones }));
     const prev = JSON.parse(history.pop());
@@ -979,6 +980,7 @@
   });
   canvas.addEventListener('pointerleave', ()=>{ ghostGroup.visible = false; });
   let movingItem = null;
+  let lastDoorTap = { id:null, time:0 };
   canvas.addEventListener('pointerdown', e=>{
     pointerDownPos = { x:e.clientX, y:e.clientY };
     longPressed = false;
@@ -989,9 +991,7 @@
       let obj = hits[0].object;
       while (obj.parent && !obj.userData.itemId) obj = obj.parent;
       const target = items.find(i=>i.id===obj.userData.itemId);
-      if (target && target.type==='door'){
-        pressTimer = setTimeout(()=>{ longPressed = true; target.open = !target.open; renderAll(); }, 450);
-      } else if (target && !moveMode){
+      if (target && !moveMode){
         pressTimer = setTimeout(()=>{
           longPressed = true;
           movingItem = target;
@@ -1021,6 +1021,7 @@
     clearTimeout(pressTimer);
     if (movingItem){
       movingItem = null;
+      completeTutorialIf('move');
       controls.enabled = true;
       document.querySelector('.hint-chip').textContent = 'Tap to place · Hold an item to move it · Two fingers to slide';
       renderAll();
@@ -1028,6 +1029,28 @@
     }
     if (longPressed || moveMode) return;
     if (Math.hypot(e.clientX-pointerDownPos.x, e.clientY-pointerDownPos.y) > 6) return;
+    if (activeTool !== 'erase'){
+      updateMouse(e);
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(buildGroup.children, true);
+      if (hits.length){
+        let obj = hits[0].object;
+        while (obj.parent && !obj.userData.itemId) obj = obj.parent;
+        const target = items.find(i=>i.id===obj.userData.itemId);
+        if (target && target.type==='door'){
+          const now = Date.now();
+          if (lastDoorTap.id === target.id && now - lastDoorTap.time < 400){
+            target.open = !target.open;
+            completeTutorialIf('door');
+            lastDoorTap = { id:null, time:0 };
+            renderAll();
+          } else {
+            lastDoorTap = { id:target.id, time:now };
+          }
+          return;
+        }
+      }
+    }
     handleCanvasClick(e);
   });
 
@@ -1187,12 +1210,12 @@
         <button class="pill" onclick="swingAllDoors()">Swing All</button>
       </div>`;
     if (!doors.length)
-      html += `<p style="color:var(--muted);font-size:14px;margin:12px 0 0;">No doors yet. Pick the door tool (Key 6) and click a wall edge. Long-click a door in 3D to swing it.</p>`;
+      html += `<p style="color:var(--muted);font-size:14px;margin:12px 0 0;">No doors yet. Pick the door tool (Key 6) and click a wall edge. Double-tap a door in 3D to swing it.</p>`;
     doors.forEach(d=>{
       const hinge = d.hinge || 'left';
       html += `<div style="border-top:1px solid var(--border);margin-top:14px;padding-top:14px;">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-          <span style="color:var(--muted);font-size:13.5px;flex:1;min-width:150px;">Door: XY:${d.x},${d.y},${d.z} · Long-click door in 3D to swing</span>
+          <span style="color:var(--muted);font-size:13.5px;flex:1;min-width:150px;">Door: XY:${d.x},${d.y},${d.z} · Double-tap door in 3D to swing</span>
           <select onchange="setDoorProp('${d.id}','outward',this.value==='out')" style="min-width:170px;padding:11px 14px;border-radius:12px;background:#2c323f;">
             <option value="out" ${d.outward?'selected':''}>Outward</option>
             <option value="in" ${!d.outward?'selected':''}>Inward</option>
@@ -1570,7 +1593,7 @@
       // hinged door on the front, replacing one wall panel
       items = items.filter(i=>!(i.type==='wall' && i.x===1 && i.y===0 && i.z===6 && i.dir==='z'));
       addItem('door',1,0,6,{ dir:'z', outward:true, open:false });
-      addItem('igloo',1,0,0); addItem('bed',1,0,1); addItem('hay',1,1,5);
+      addItem('igloo',0,0,0); addItem('bed',1,0,0); addItem('hay',1,1,5);
       addItem('bowl',1,0,5); addItem('bottle',1,0,3);
     } else if (name==='lshape'){
       resetZones(2); baseSize = { L:4, W:4, H:1 };
@@ -1741,7 +1764,16 @@
     { key:'ramp', title:'Step 4 · Connect Levels with a Ramp',
       text:'Open Doors, pick Gentle Ramp, and place it to connect your levels. Support beams (Structure, Key 5) keep lofts from sagging.',
       checkTitle:'Doors & Ramps', checkText:'Place a gentle ramp' },
-    { key:'done', title:'Step 5 · Move the Pigs In',
+    { key:'move', title:'Step 5 · Hold & Move an Item',
+      text:'Press and hold any item, like the food bowl or bed, until your phone buzzes. Drag it to a new square and release to drop it.',
+      checkTitle:'Move Objects', checkText:'Long-hold an item, drag it, and release' },
+    { key:'door', title:'Step 6 · Swing a Door',
+      text:'Double-tap a door panel to swing it open or closed. No door yet? Add one from the Doors tab (Key 6).',
+      checkTitle:'Zip-Tie Doors', checkText:'Double-tap a door to swing it' },
+    { key:'undo', title:'Step 7 · Undo & Redo',
+      text:'Made a mistake? Tap the ↩ button at the top right of the cage view to undo. ↪ puts it back. Try undo now.',
+      checkTitle:'Undo & Redo', checkText:'Tap ↩ to undo your last change' },
+    { key:'done', title:'Step 8 · Move the Pigs In',
       text:'Tap Done & Share to populate your guinea pigs and copy a setup summary.',
       checkTitle:'Done & Share', checkText:'Click Done & Share' },
   ];
