@@ -455,7 +455,7 @@
         <svg width="26" height="26" viewBox="0 0 24 24" fill="#2fbf71"><path d="M12 4L1 9l11 5 9-4.1V15h2V9L12 4z"/><path d="M5 11.5V16c0 1.7 3.1 3 7 3s7-1.3 7-3v-4.5l-7 3.2-7-3.2z"/></svg>
         Guided Interactive Walkthrough
       </h3>
-      <p>8 quick hands-on steps directly on your live 3D cage with automatic green checkmarks.</p>
+      <p>6 quick hands-on steps directly on your live 3D cage with automatic green checkmarks.</p>
       <button class="start-btn" onclick="startTutorial()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="#10222f"/><path d="M10 8l6 4-6 4V8z" fill="#a5d6f5"/></svg>
         Start Interactive Tutorial
@@ -1768,34 +1768,51 @@
 
   // Tutorial
   const tutorialSteps = [
-    { key:'orbit', title:'Step 1 · Look Around Your 3D Cage',
-      text:'Drag on the cage to spin around it. Pinch or scroll to zoom. To slide along the cage, drag with two fingers together (or right-click drag on desktop, or tap Move).',
-      checkTitle:'Interactive 3D Cage Viewport', checkText:'Drag on the 3D cage to rotate your view' },
-    { key:'wall', title:'Step 2 · Place a Grid Wall',
-      text:'Pick Wire Grid in Structure, then click an edge of the floor to place a wall panel.',
-      checkTitle:'Structure Tools', checkText:'Click an edge to place a grid wall' },
-    { key:'floor', title:'Step 3 · Add Coroplast Flooring',
-      text:'Pick Coroplast and click a grid square to lay a liner tray tile.',
-      checkTitle:'Coroplast Base', checkText:'Click a square to add flooring' },
-    { key:'ramp', title:'Step 4 · Connect Levels with a Ramp',
-      text:'Open Doors, pick Gentle Ramp, and place it to connect your levels. Support beams (Structure, Key 5) keep lofts from sagging.',
-      checkTitle:'Doors & Ramps', checkText:'Place a gentle ramp' },
-    { key:'move', title:'Step 5 · Hold & Move an Item',
-      text:'Press and hold any item, like the food bowl or bed, until your phone buzzes. Drag it to a new square and release to drop it.',
+    { key:'orbit', title:'Step 1 · Look Around',
+      text:'Drag the cage to spin it. Pinch to zoom. Drag with two fingers together to slide along the cage.',
+      checkTitle:'Camera', checkText:'Drag the cage to rotate your view' },
+    { key:'build', title:'Step 2 · Build Walls & Floor',
+      text:'This practice cage is missing a front wall panel and a floor tile. In Structure, pick Wire Grid and tap the gap, then Coroplast for the missing tile.',
+      checkTitle:'Structure Tools', checkText:'Place a wall panel or a coroplast tile' },
+    { key:'access', title:'Step 3 · Ramps & Doors',
+      text:'The loft has no ramp yet. In Doors, pick Gentle Ramp and tap a square in front of the loft. Double-tap the door to swing it.',
+      checkTitle:'Doors & Ramps', checkText:'Place a ramp, or double-tap a door' },
+    { key:'move', title:'Step 4 · Move & Delete',
+      text:'Press and hold an item until your phone buzzes, drag it to a new square, and let go. While holding, tap ✕ Delete item to remove it instead.',
       checkTitle:'Move Objects', checkText:'Long-hold an item, drag it, and release' },
-    { key:'door', title:'Step 6 · Swing a Door',
-      text:'Double-tap a door panel to swing it open or closed. No door yet? Add one from the Doors tab (Key 6).',
-      checkTitle:'Zip-Tie Doors', checkText:'Double-tap a door to swing it' },
-    { key:'undo', title:'Step 7 · Undo & Redo',
-      text:'Made a mistake? Tap the ↩ button at the top right of the cage view to undo. ↪ puts it back. Try undo now.',
+    { key:'undo', title:'Step 5 · Undo & Redo',
+      text:'Tap ↩ at the top right of the cage view to undo a mistake. Tap ↪ to put it back.',
       checkTitle:'Undo & Redo', checkText:'Tap ↩ to undo your last change' },
-    { key:'done', title:'Step 8 · Move the Pigs In',
-      text:'Tap Done & Share to populate your guinea pigs and copy a setup summary.',
-      checkTitle:'Done & Share', checkText:'Click Done & Share' },
+    { key:'done', title:'Step 6 · Move the Pigs In',
+      text:'Tap Done & Share to put your guinea pigs in the cage and copy a summary of your setup.',
+      checkTitle:'Done & Share', checkText:'Tap Done & Share' },
   ];
   let tutIdx = -1, tutDone = false, tutStartAzimuth = 0;
+  let tutSavedBuild = null;
   function startTutorial(){
     closeMenu();
+    // Practice cage: mostly built, with gaps to fill. Their own build
+    // is saved and restored when the tutorial ends.
+    tutSavedBuild = JSON.stringify({ items, zones, baseSize });
+    items = [];
+    resetZones(2);
+    baseSize = { L:4, W:2, H:2 };
+    buildFootprint(rectCells(2,4), 2, 'z1', {});
+    // Small loft at the far end, no ramp yet.
+    [[0,3],[1,3]].forEach(([x,z])=>{
+      addItem('gridFloor',x,1,z);
+      addItem('coroplast',x,1,z,{ zoneId:'z1' });
+    });
+    addItem('beamV',1,0,3);
+    // Gaps to practice on: one missing front wall, one missing floor tile.
+    items = items.filter(i=>!(i.type==='wall' && i.x===0 && i.y===0 && i.z===4 && i.dir==='z'));
+    items = items.filter(i=>!(i.type==='coroplast' && i.x===1 && i.y===0 && i.z===1));
+    // A door to swing, and items to move.
+    items = items.filter(i=>!(i.type==='wall' && i.x===1 && i.y===0 && i.z===4 && i.dir==='z'));
+    addItem('door',1,0,4,{ dir:'z', outward:true, open:false });
+    addItem('igloo',0,0,0); addItem('bed',1,0,0);
+    addItem('bowl',0,0,2); addItem('bottle',1,0,2);
+    renderAll(); frameCamera();
     tutIdx = 0; tutDone = false;
     document.body.classList.add('tut-active');
     resizeRenderer();
@@ -1822,6 +1839,8 @@
     tutStartAzimuth = controls.getAzimuthalAngle();
   }
   function completeTutorialIf(key){
+    const aliases = { wall:'build', floor:'build', ramp:'access', door:'access' };
+    if (aliases[key]) key = aliases[key];
     if (tutIdx>=0 && !tutDone && tutorialSteps[tutIdx].key===key){
       tutDone = true;
       showTutorialStep();
@@ -1829,10 +1848,21 @@
   }
   function nextTutorialStep(){
     if (tutIdx < tutorialSteps.length-1){ tutIdx++; tutDone = false; showTutorialStep(); }
-    else endTutorial();
+    else { endTutorial(); openMenu(); }
   }
   function endTutorial(){
     tutIdx = -1;
+    if (tutSavedBuild){
+      const saved = JSON.parse(tutSavedBuild);
+      tutSavedBuild = null;
+      if (!saved.items.length){
+        // Nothing of their own yet: show the normal full starter cage.
+        loadPreset('2x6loft', true);
+      } else {
+        items = saved.items; zones = saved.zones; baseSize = saved.baseSize;
+        renderAll(); frameCamera();
+      }
+    }
     document.getElementById('tut-card').classList.remove('active');
     document.body.classList.remove('tut-active');
     resizeRenderer();
