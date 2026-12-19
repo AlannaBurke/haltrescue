@@ -689,14 +689,24 @@
       g.userData.itemId = item.id;
 
       if (item.type==='reinforce'){
-        const hy = item.y + (item.mode==='up' ? 0.98 : item.mode==='down' ? 0.02 : 0.5);
-        [0.2,0.5,0.8].forEach(t=>{
-          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.07,0.02,6,16), connectorMat);
-          if (item.dir==='x'){ tie.position.set(item.x, hy, item.z+t); }
-          else { tie.position.set(item.x+t, hy, item.z); tie.rotation.y = Math.PI/2; }
-          tie.castShadow = true;
-          g.add(tie);
+        // Second panel zip-tied over the first: same height, or shifted
+        // half a panel down/up so it bridges the seam between levels.
+        const dy = item.mode==='up' ? 0.5 : item.mode==='down' ? -0.5 : 0;
+        const panel = new THREE.Mesh(panelGeo, wireMat);
+        panel.castShadow = true;
+        panel.position.set(0, dy, 0.035);
+        g.add(panel);
+        [dy+0.06, dy+0.94].forEach(hy=>{
+          [0.2,0.5,0.8].forEach(t=>{
+            const tie = new THREE.Mesh(new THREE.TorusGeometry(0.07,0.02,6,16), connectorMat);
+            tie.position.set(t, hy, 0.02);
+            tie.rotation.y = Math.PI/2;
+            tie.castShadow = true;
+            g.add(tie);
+          });
         });
+        g.position.set(item.x, item.y, item.z);
+        if (item.dir==='x'){ g.rotation.y = Math.PI/2; g.position.z += 1; }
       } else if (item.type==='wall' || item.type==='acrylic' || item.type==='door'){
         const mesh = new THREE.Mesh(panelGeo, item.type==='acrylic' ? acrylicMat : wireMat);
         mesh.castShadow = true;
