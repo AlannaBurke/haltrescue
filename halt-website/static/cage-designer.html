@@ -536,8 +536,8 @@
   let zones = [{ id:'z1', name:'Main Cage', color:'#38bdf8', pigs:2 }];
   let items = [], pigMeshes = [], history = [], redoStack = [];
   let baseSize = { L:6, W:2, H:2 };
-  let envSize = { L:6, W:2, H:2 };
-  let envelope = { L:6, W:2 };
+  let envSize = { L:8, W:4, H:2 };
+  let envelope = { L:8, W:4 };
   let camPresetIdx = 0;
 
   const canvas = document.getElementById('three-canvas');
@@ -577,7 +577,7 @@
   function drawBaseGrid(){
     if (baseGrid) scene.remove(baseGrid);
     const pts = [];
-    const gy = currentLevel + 0.085; // just above the coroplast surface
+    const gy = 0.01;
     for (let x=0;x<=envelope.W;x++) pts.push(x,gy,0, x,gy,envelope.L);
     for (let z=0;z<=envelope.L;z++) pts.push(0,gy,z, envelope.W,gy,z);
     const geo = new THREE.BufferGeometry();
@@ -664,7 +664,6 @@
   }
 
   function renderAll(){
-    drawBaseGrid();
     while (buildGroup.children.length) buildGroup.remove(buildGroup.children[0]);
     const rampCutouts = new Set(items.filter(i=>i.type==='ramp').map(r=>`${r.x},${r.y+1},${r.z+1}`));
     const coroCells = new Set(items.filter(i=>i.type==='coroplast').map(i=>`${i.x},${i.y},${i.z}`));
@@ -1625,7 +1624,7 @@
       addItem('igloo',0,0,0); addItem('hay',1,0,5); addItem('bowl',1,0,4);
       addItem('bed',0,2,1); addItem('hay',1,2,5); addItem('bottle',0,2,3);
     }
-    envSize = { L:baseSize.L, W:baseSize.W, H:baseSize.H };
+    envSize = { L:baseSize.L+2, W:baseSize.W+2, H:baseSize.H };
     if (name==='blank') envSize = { L:24, W:24, H:8 };
     envelope = { L:envSize.L, W:envSize.W };
     drawBaseGrid();
@@ -1696,7 +1695,7 @@
     floorGridMat.color.set(name==='black' ? 0x2a2d33 : name==='silver' ? 0x9aa3ae : 0xc3c9d1);
   }
   function resizeEnvelope(){
-    envSize = { L:baseSize.L, W:baseSize.W, H:baseSize.H };
+    envSize = { L:baseSize.L+2, W:baseSize.W+2, H:baseSize.H };
     envelope = { L:envSize.L, W:envSize.W };
     drawBaseGrid();
     syncSizeSteppers();
