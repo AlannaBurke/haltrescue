@@ -1377,6 +1377,10 @@
           ${['left','right','top','bottom'].map(h=>
             `<button class="hinge-btn ${hinge===h?'active':''}" onclick="setDoorProp('${d.id}','hinge','${h}')">${h[0].toUpperCase()+h.slice(1)}</button>`).join('')}
         </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin:4px 0 12px;">
+          <button class="hinge-btn" onclick="flipDoorSwing('${d.id}')">⇄ Flip swing direction</button>
+          <button class="hinge-btn" onclick="makeFrenchPair('${d.id}')">Make French pair</button>
+        </div>
         <div style="display:flex;align-items:center;gap:14px;">
           <span style="font-size:15px;">Swing angle</span>
           <input type="range" min="10" max="120" value="${d.angle||55}" style="flex:1;accent-color:var(--accent);"
@@ -1393,6 +1397,33 @@
     if (!d) return;
     d[prop] = val;
     if (prop==='outward') doorSwingOutward = val;
+    renderAll();
+  }
+  function flipDoorSwing(id){
+    const d = items.find(i=>i.id===id);
+    if (!d) return;
+    saveHistory();
+    d.outward = !d.outward;
+    d.open = true;
+    doorSwingOutward = d.outward;
+    renderAll();
+  }
+  function makeFrenchPair(id){
+    const d = items.find(i=>i.id===id);
+    if (!d) return;
+    // Partner door beside this one, hinged on the far side so the pair
+    // meets in the middle and swings together.
+    const nx = d.dir==='x' ? d.x : d.x+1;
+    const nz = d.dir==='x' ? d.z+1 : d.z;
+    if (items.some(i=>['wall','acrylic','door'].includes(i.type) &&
+        i.x===nx && i.y===d.y && i.z===nz && i.dir===d.dir)){
+      alert('There is already a panel where the partner door would go. Remove it first.');
+      return;
+    }
+    saveHistory();
+    d.hinge = 'left';
+    items.push({ id:nid('door'), type:'door', x:nx, y:d.y, z:nz, dir:d.dir,
+      outward:d.outward, open:false, hinge:'right', angle:d.angle||55 });
     renderAll();
   }
   function setDoorAngle(id, val){
@@ -1666,15 +1697,24 @@
   function updateBOM(){
     const count = t=>items.filter(i=>i.type===t).length;
     const grids = count('wall')+count('gridFloor')+count('door')+count('cover')+count('reinforce');
+    const row = (label,n)=>`<div style="display:flex;justify-content:space-between;gap:24px;padding:3px 0;">
+      <span>${label}</span><strong>${n}</strong></div>`;
     document.getElementById('bom-strip').innerHTML = `
-      <span style="font-size:15px;">Grid panels needed: <strong>${grids}</strong></span>
-      <span>(walls ${count('wall')} + doors ${count('door')} + grid floors ${count('gridFloor')} + covers ${count('cover')} + reinforcements ${count('reinforce')})</span>
-      <span>Clear Acrylic: <strong>${count('acrylic')}</strong></span>
-      <span>Coroplast Tiles: <strong>${count('coroplast')}</strong></span>
-      <span>Support Beams: <strong>${count('beamV')+count('beamH')}</strong></span>
-      <span>Ramps: <strong>${count('ramp')}</strong></span>
-      <span>Doors/Clips: <strong>${count('door')}</strong></span>
-      <span>${fastenerType==='connectors'?'Connectors':'Zip Ties'}: <strong>${grids*4}</strong></span>`;
+      <div style="width:100%;">
+        <div style="font-size:16px;font-weight:700;color:var(--text);padding-bottom:4px;">
+          Grid panels needed: ${grids}</div>
+        ${row('Wall panels', count('wall'))}
+        ${row('Door panels', count('door'))}
+        ${row('Grid floor panels', count('gridFloor'))}
+        ${row('Cover panels', count('cover'))}
+        ${row('Reinforcement panels', count('reinforce'))}
+        <div style="border-top:1px solid var(--border);margin:6px 0;"></div>
+        ${row('Clear acrylic panes', count('acrylic'))}
+        ${row('Coroplast tiles', count('coroplast'))}
+        ${row('Support beams', count('beamV')+count('beamH'))}
+        ${row('Ramps', count('ramp'))}
+        ${row(fastenerType==='connectors'?'Connectors (approx.)':'Zip ties (approx.)', grids*4)}
+      </div>`;
   }
 
   // Building helpers
