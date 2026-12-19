@@ -780,7 +780,21 @@
         let mesh;
         const M = (color, rough=0.7, extra={}) =>
           new THREE.MeshStandardMaterial({ color, roughness:rough, ...extra });
-        if (item.type==='bin'){
+        if (item.type==='binLarge'){
+          // 30x20x17in bin: just over 2 panels long, under 2 wide, over 1 high.
+          mesh = new THREE.Group();
+          const L=30/14, W=20/14, H=17/14;
+          const body = new THREE.Mesh(new THREE.BoxGeometry(W,H,L), M(0x5b7a99,0.6));
+          body.position.y = H/2; mesh.add(body);
+          const rim = new THREE.Mesh(new THREE.BoxGeometry(W+0.04,0.07,L+0.04), M(0x4a6884,0.55));
+          rim.position.y = H+0.02; mesh.add(rim);
+          const inset = new THREE.Mesh(new THREE.BoxGeometry(W-0.14,0.03,L-0.14), M(0x33475c,0.8));
+          inset.position.y = H+0.05; mesh.add(inset);
+          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.4,0.08,0.02), M(0x2c3e50,0.8));
+          handle.position.set(0,H-0.22,L/2+0.005); mesh.add(handle);
+          mesh.position.set(item.x+W/2, item.y+0.02, item.z+L/2);
+          mesh.traverse(o=>{ o.castShadow = true; o.receiveShadow = true; });
+        } else if (item.type==='bin'){
           // Storage bin filling its whole square: tapered body, rim, inset top.
           mesh = new THREE.Group();
           const body = new THREE.Mesh(new THREE.CylinderGeometry(0.68,0.60,0.55,4,1), M(0x5b7a99,0.6));
@@ -1165,6 +1179,7 @@
       { tool:'bed', name:'Fleece Cuddle Bed', sub:'Plush bolstered lounger', icon:'bed' },
       { tool:'hay', name:'Wooden Hay Feeder', sub:'Timothy hay kitchen box', icon:'hay' },
       { tool:'bin', name:'Storage Bin', sub:'Fills one full square', icon:'bin' },
+      { tool:'binLarge', name:'Storage Bin 30×20×17', sub:'30" L × 20" W × 17" H', icon:'bin' },
     ]},
     zones: { label:'Cage Zones & Guinea Pig Capacity', tools:[
       { tool:'assignZone', name:'Paint Tray', sub:'Click coroplast tiles', icon:'paint' },
@@ -1935,6 +1950,15 @@
     pigMeshes.forEach(p=>scene.remove(p));
     pigMeshes = [];
     let summary = '🐹 My Custom 3D C&C Guinea Pig Cage Setup:\n';
+    {
+      const cells = items.filter(i=>i.type==='coroplast' || i.type==='gridFloor');
+      const b = buildBounds();
+      const spanX = cells.length ? Math.max(...cells.map(i=>i.x+1)) - Math.min(...cells.map(i=>i.x)) : b.maxX-b.minX;
+      const spanZ = cells.length ? Math.max(...cells.map(i=>i.z+1)) - Math.min(...cells.map(i=>i.z)) : b.maxZ-b.minZ;
+      const dim = v => unitSystem==='imperial' ? `${Math.round(v*14)}″` : `${Math.round(v*35.56)} cm`;
+      summary += `• Overall size: ${dim(spanZ)} L × ${dim(spanX)} W × ${dim(b.maxY)} H ` +
+        `(${spanZ}×${spanX} grids, ${b.maxY} level${b.maxY===1?'':'s'} tall)\n`;
+    }
     zones.forEach(z=>{
       const tiles = items.filter(i=>i.type==='coroplast' && i.zoneId===z.id);
       summary += `• ${z.name}: ${zoneSqFt(z).toFixed(1)} sq ft (${z.pigs} guinea pigs)\n`;
