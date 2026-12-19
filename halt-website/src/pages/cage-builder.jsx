@@ -6,10 +6,10 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './cage-builder.module.css';
 
 // 3D C&C cage designer. The interactive tool itself is a standalone page
-// (static/cage-builder.html, Three.js, no backend) embedded here in an
+// (static/cage-designer.html, Three.js, no backend) embedded here in an
 // iframe so it stays independent of the site theme and build.
 export default function CageBuilder() {
-  const toolUrl = useBaseUrl('/cage-builder.html');
+  const toolUrl = useBaseUrl('/cage-designer.html');
   return (
     <Layout
       title="3D C&C Cage Builder"
