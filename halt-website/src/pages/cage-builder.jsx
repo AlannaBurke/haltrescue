@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Layout from '@theme/Layout';
 import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
@@ -9,7 +9,32 @@ import styles from './cage-builder.module.css';
 // (static/cage-designer.html, Three.js, no backend) embedded here in an
 // iframe so it stays independent of the site theme and build.
 export default function CageBuilder() {
-  const toolUrl = useBaseUrl('/cage-designer.html?v=20261219-1719');
+  const toolUrl = useBaseUrl('/cage-designer.html?v=20261219-1726');
+  const frameRef = useRef(null);
+
+  // While the builder is on screen, hide the site's floating corner
+  // buttons (Giving Tree, cart, live badge) so they do not cover the
+  // tool. They come back when the visitor scrolls away from it.
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || typeof IntersectionObserver === 'undefined') return undefined;
+    const selector = '[class*="treeButton"], [class*="floatingCart"], a[href="/live"]';
+    const setHidden = (hidden) => {
+      document.querySelectorAll(selector).forEach((el) => {
+        el.style.visibility = hidden ? 'hidden' : '';
+        el.style.pointerEvents = hidden ? 'none' : '';
+      });
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => setHidden(entry.intersectionRatio > 0.35),
+      { threshold: [0, 0.35, 0.6] },
+    );
+    observer.observe(frame);
+    return () => {
+      observer.disconnect();
+      setHidden(false);
+    };
+  }, []);
   return (
     <Layout
       title="3D C&C Cage Builder"
@@ -32,6 +57,7 @@ export default function CageBuilder() {
         </p>
         <div className={styles.frameWrap}>
           <iframe
+            ref={frameRef}
             src={toolUrl}
             title="3D Guinea Pig C&C Cage Designer"
             className={styles.frame}
