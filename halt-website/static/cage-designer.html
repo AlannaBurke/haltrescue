@@ -2117,7 +2117,11 @@
         `(${spanZ}×${spanX} grids, ${b.maxY} level${b.maxY===1?'':'s'} tall)\n`;
     }
     zones.forEach(z=>{
-      const tiles = items.filter(i=>i.type==='coroplast' && i.zoneId===z.id);
+      const occupied = new Set(items
+        .filter(i=>['bowl','bottle','igloo','bed','hay','bin','binLarge','ramp'].includes(i.type))
+        .map(i=>`${i.x},${i.y},${i.z}`));
+      const tiles = items.filter(i=>i.type==='coroplast' && i.zoneId===z.id &&
+        !occupied.has(`${i.x},${i.y},${i.z}`));
       summary += `• ${z.name}: ${zoneSqFt(z).toFixed(1)} sq ft (${z.pigs} guinea pigs)\n`;
       for (let p=0;p<z.pigs && tiles.length;p++){
         const t = tiles[p % tiles.length];
