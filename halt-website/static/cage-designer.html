@@ -531,7 +531,13 @@
     <div class="modal-head"><h3>🐹 Your Guinea Pigs Moved In!</h3><button class="x-btn" onclick="closeModal('done-modal')">✕</button></div>
     <div id="share-summary-text" style="background:#1b1f28;border:1px solid var(--border);border-radius:12px;padding:14px;font-size:14px;margin-bottom:14px;white-space:pre-line;line-height:1.55;"></div>
     <div class="pill-row">
-      <button class="pill accent" onclick="copyShareSummary()">📋 Copy Setup Summary</button>
+      <button class="pill accent" onclick="copyShareSummary()">📋 Copy Summary</button>
+      <button class="pill" onclick="copyShareLink()">🔗 Copy Share Link</button>
+      <button class="pill" onclick="downloadPicture()">🖼 Download Picture</button>
+      <button class="pill" onclick="downloadDesign()">💾 Save Design File</button>
+      <button class="pill" onclick="document.getElementById('design-file-input').click()">📂 Open Design File</button>
+      <input type="file" id="design-file-input" accept=".json,application/json" style="display:none;"
+        onchange="openDesignFile(this)">
       <button class="pill" onclick="closeModal('done-modal')">Back to Editing</button>
     </div>
   </div>
@@ -2146,6 +2152,60 @@
     navigator.clipboard.writeText(document.getElementById('share-summary-text').textContent);
     alert('Setup summary copied to clipboard!');
   }
+  function designState(){
+    return { items, zones, baseSize, envSize, fastenerType, unitSystem, currentLevel };
+  }
+  function applyDesignState(saved){
+    items = saved.items; zones = saved.zones; baseSize = saved.baseSize;
+    envSize = saved.envSize;
+    envSize.L = Math.max(envSize.L, baseSize.L+2);
+    envSize.W = Math.max(envSize.W, baseSize.W+2);
+    envelope = { L:envSize.L, W:envSize.W };
+    fastenerType = saved.fastenerType || 'connectors';
+    unitSystem = saved.unitSystem || 'imperial';
+    currentLevel = 0;
+    drawBaseGrid(); renderAll(); frameCamera(); setLevel(0);
+  }
+  function copyShareLink(){
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(designState()))))
+      .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    const url = location.origin + '/cage-builder#design=' + encoded;
+    navigator.clipboard.writeText(url);
+    alert('Share link copied! Anyone who opens it sees this exact cage design.');
+  }
+  function downloadPicture(){
+    closeModal('done-modal');
+    setTimeout(()=>{
+      renderer.render(scene, camera);
+      const a = document.createElement('a');
+      a.download = 'my-cage-design.png';
+      a.href = renderer.domElement.toDataURL('image/png');
+      a.click();
+    }, 60);
+  }
+  function downloadDesign(){
+    const blob = new Blob([JSON.stringify(designState(), null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.download = 'my-cage-design.json';
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  }
+  function openDesignFile(input){
+    const file = input.files && input.files[0];
+    if (!file) return;
+    file.text().then(text=>{
+      try {
+        const saved = JSON.parse(text);
+        if (!saved || !Array.isArray(saved.items)) throw new Error('bad file');
+        saveHistory();
+        applyDesignState(saved);
+        closeModal('done-modal');
+        alert('Design loaded!');
+      } catch(e){ alert('That file does not look like a cage design.'); }
+      input.value = '';
+    });
+  }
 
   window.addEventListener('keydown', e=>{
     if (e.target.tagName==='INPUT' || e.target.tagName==='SELECT') return;
@@ -2171,7 +2231,17 @@
   renderTabPanel();
   let restored = false;
   try {
-    const saved = JSON.parse(localStorage.getItem('halt-cage-design-v1') || 'null');
+    let hashDesign = null;
+    const hashSource = (location.hash || '') +
+      ((window.parent !== window && window.parent.location.hash) || '');
+    const m = hashSource.match(/design=([A-Za-z0-9_-]+)/);
+    if (m){
+      const b64 = m[1].replace(/-/g,'+').replace(/_/g,'/');
+      hashDesign = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    }
+    const saved = (hashDesign && Array.isArray(hashDesign.items) && hashDesign.items.length)
+      ? hashDesign
+      : JSON.parse(localStorage.getItem('halt-cage-design-v1') || 'null');
     if (saved && Array.isArray(saved.items) && saved.items.length){
       items = saved.items; zones = saved.zones; baseSize = saved.baseSize;
       envSize = saved.envSize;
