@@ -257,6 +257,9 @@
       <div class="toggle-row"><span>Lid</span>
         <label class="switch"><input type="checkbox" id="lidToggle"><span class="track"></span></label>
       </div>
+      <div class="toggle-row"><span>Loft support beams</span>
+        <label class="switch"><input type="checkbox" id="beamToggle" checked><span class="track"></span></label>
+      </div>
       <div class="toggle-row"><span>Show guinea pigs</span>
         <label class="switch"><input type="checkbox" id="pigToggle" checked><span class="track"></span></label>
       </div>
@@ -297,6 +300,7 @@ const state = {
   loft: 0,
   stand: false,
   lid: false,
+  beams: true,
   pigs: true,
   gridColor: '#2b2b2e',
   coroColor: '#f2f2f2',
@@ -369,6 +373,7 @@ const panelGeo = makePanelGeometry();
 const connectorGeo = new THREE.SphereGeometry(0.62, 14, 12);
 const gridMat = new THREE.MeshStandardMaterial({ color: state.gridColor, metalness: 0.55, roughness: 0.42 });
 const coroMat = new THREE.MeshStandardMaterial({ color: state.coroColor, roughness: 0.75 });
+const beamMat = new THREE.MeshStandardMaterial({ color: '#9aa3ab', metalness: 0.75, roughness: 0.35 });
 
 let cageGroup = null;
 let stats = { panels: 0, connectors: 0 };
@@ -387,6 +392,7 @@ function buildCage() {
   const z0 = -W * G / 2, z1 = W * G / 2;
   const levelY = state.stand ? G : 0;
   let panels = 0;
+  let beamCount = 0;
   const connectorPts = new Set();
 
   function panel(x, y, z, rotY = 0, rotX = 0) {
@@ -457,6 +463,17 @@ function buildCage() {
       for (let j = 0; j < W; j++)
         panel(x0 + G / 2 + i * G, loftFloorY - 0.12, z0 + G / 2 + j * G, 0, Math.PI / 2);
     tray(x0 + loft * G / 2, 0, loft * G - 1.2, W * G - 1.2, loftFloorY);
+    // Support beams under the loft floor, spanning wall to wall at each
+    // grid line, so the upper level does not sag.
+    if (state.beams) {
+      for (let i = 1; i <= loft; i++) {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, W * G), beamMat);
+        beam.position.set(x0 + i * G, loftFloorY - 0.72, 0);
+        beam.castShadow = true;
+        group.add(beam);
+        beamCount++;
+      }
+    }
     // Loft walls: end, both sides, and a railing across the inner edge
     // with the back cell left open for the ramp.
     for (let j = 0; j < W; j++) panel(x0, loftFloorY + G / 2, z0 + G / 2 + j * G, Math.PI / 2);
@@ -508,7 +525,7 @@ function buildCage() {
     m.position.set(x, y, z);
     group.add(m);
   }
-  stats = { panels, connectors: seen.size, loft, floorY, levelY, rampEndX };
+  stats = { panels, connectors: seen.size, beams: beamCount, loft, floorY, levelY, rampEndX };
 
   addAccessories(group, { L, W, x0, x1, z0, z1, floorY, loft, rampEndX });
   if (state.pigs) addPigs(group, { L, W, x0, x1, z0, z1, floorY, loft, rampEndX });
@@ -675,6 +692,10 @@ function updateReadout() {
     materials += `, plus about ${stats.loft * G + 11}″ × ${widIn + 11}″ for the loft and ramp`;
   }
   materials += `</li>`;
+  if (stats.loft > 0 && stats.beams > 0) {
+    materials += `
+    <li><strong>${stats.beams} support beam${stats.beams > 1 ? 's' : ''}</strong> under the loft (metal bar or wood dowel) so the upper level does not sag</li>`;
+  }
   readout.innerHTML = `
     <div class="big">${W}×${L} grids · ${widIn}″ × ${lenIn}″</div>
     <div>About <strong>${sq.toFixed(1)} sq ft</strong> of floor space</div>
@@ -725,6 +746,7 @@ document.querySelectorAll('#loftSeg button').forEach((b) => {
 });
 document.getElementById('standToggle').addEventListener('change', (e) => { state.stand = e.target.checked; refresh(true); });
 document.getElementById('lidToggle').addEventListener('change', (e) => { state.lid = e.target.checked; refresh(false); });
+document.getElementById('beamToggle').addEventListener('change', (e) => { state.beams = e.target.checked; refresh(false); });
 document.getElementById('pigToggle').addEventListener('change', (e) => { state.pigs = e.target.checked; refresh(false); });
 
 function swatchRow(elId, colors, key) {
