@@ -343,7 +343,7 @@
       </button>
       <button class="pill" onclick="toggleBom()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
-        Parts (<span id="parts-count">0</span>)
+        Panels: <span id="parts-count">0</span>
       </button>
       <button class="pill" id="undo-btn" onclick="undo()">↩ Undo</button>
       <button class="pill" id="redo-btn" onclick="redo()">↪ Redo</button>
@@ -1543,7 +1543,7 @@
     const dim = v => unitSystem==='imperial' ? `${v*14}″` : `${Math.round(v*35.56)} cm`;
     const cbc = document.getElementById('current-build-chip');
     if (cbc) cbc.textContent = `Current Build: ${L}×${W}×${H} (${dim(L)} × ${dim(W)} × ${dim(H)})`;
-    document.getElementById('parts-count').textContent = items.length;
+    document.getElementById('parts-count').textContent = items.filter(i=>['wall','gridFloor','door','cover','reinforce'].includes(i.type)).length;
   }
 
   // Zones & materials
@@ -1667,7 +1667,8 @@
     const count = t=>items.filter(i=>i.type===t).length;
     const grids = count('wall')+count('gridFloor')+count('door')+count('cover')+count('reinforce');
     document.getElementById('bom-strip').innerHTML = `
-      <span>Grids: <strong>${grids}</strong></span>
+      <span style="font-size:15px;">Grid panels needed: <strong>${grids}</strong></span>
+      <span>(walls ${count('wall')} + doors ${count('door')} + grid floors ${count('gridFloor')} + covers ${count('cover')} + reinforcements ${count('reinforce')})</span>
       <span>Clear Acrylic: <strong>${count('acrylic')}</strong></span>
       <span>Coroplast Tiles: <strong>${count('coroplast')}</strong></span>
       <span>Support Beams: <strong>${count('beamV')+count('beamH')}</strong></span>
