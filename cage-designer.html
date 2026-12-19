@@ -159,6 +159,60 @@
   .modal-card h3{margin:0;font-size:17px;}
   .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
   .x-btn{background:#2c323f;color:var(--text);border:none;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;}
+
+  /* Size, Presets & Materials panel */
+  .size-panel{border:1px solid var(--border);border-radius:18px;padding:16px;background:#1e222c;display:none;flex-direction:column;gap:14px;}
+  .size-panel.open{display:flex;}
+  .size-head{display:flex;align-items:center;gap:12px;}
+  .size-head h3{margin:0;font-size:16.5px;flex:1;}
+  .sub-card{border:1px solid var(--border);border-radius:16px;padding:16px;background:#20242f;}
+  .sub-card h4{margin:0;font-size:15.5px;}
+  .sub-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+  .fp-pills{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px;}
+  .fp-pill{padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:#262b37;
+    color:var(--text);cursor:pointer;font-size:14.5px;font-weight:600;}
+  .fp-pill span{color:var(--muted);font-weight:500;font-size:13px;}
+  .fp-pill.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent);}
+  .fp-pill.active span{color:#33566b;}
+  .env-sliders{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+  @media (max-width:560px){.env-sliders{grid-template-columns:1fr;}}
+  .env-sliders label{color:var(--muted);font-size:14px;display:block;margin-bottom:6px;}
+  .env-sliders .slider-row{display:flex;align-items:center;gap:10px;}
+  .env-sliders input[type=range]{flex:1;accent-color:var(--accent);min-width:0;}
+  .env-sliders .sv{font-weight:700;min-width:20px;text-align:right;}
+  .full-select{width:100%;padding:13px 16px;border-radius:12px;font-size:15.5px;background:#2c323f;}
+
+  /* Doors tab */
+  .icon-tool-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .icon-tool{display:inline-flex;align-items:center;gap:12px;padding:9px 18px 9px 14px;border-radius:999px;
+    border:1.5px solid var(--border);background:#1e222c;color:var(--text);cursor:pointer;}
+  .icon-tool.active{background:var(--accent);border-color:var(--accent);color:var(--accent-text);}
+  .icon-tool.active .keycap{background:rgba(255,255,255,.45);color:#33566b;border-color:transparent;}
+  .door-card{border:1px solid var(--border);border-radius:16px;padding:16px;background:#1e222c;margin-top:12px;}
+  .door-card h4{margin:0;font-size:15.5px;}
+  .hinge-row{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;}
+  .hinge-btn{flex:1;min-width:76px;padding:11px 8px;border-radius:999px;border:1px solid var(--border);
+    background:#262b37;color:var(--text);cursor:pointer;font-size:14.5px;font-weight:600;}
+  .hinge-btn.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent);}
+
+  /* Items tab */
+  .item-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#1e222c;
+    border:1.5px solid var(--border);border-radius:999px;padding:11px 22px;cursor:pointer;color:var(--text);margin-bottom:10px;}
+  .item-row.active{background:var(--accent);border-color:var(--accent);color:var(--accent-text);}
+  .item-row .tn{font-weight:700;font-size:15.5px;}
+  .item-row .ts{font-size:13px;color:var(--muted);}
+  .item-row.active .ts{color:#33566b;}
+
+  /* Zones tab */
+  .zone-card{border:1.5px solid var(--border);border-radius:18px;padding:16px;background:#1e222c;margin-top:12px;cursor:pointer;}
+  .zone-card.active{border-color:#7cc4ea;}
+  .zone-card .zc-top{display:flex;align-items:center;gap:14px;}
+  .zone-card .zc-dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;margin-left:6px;}
+  .zone-card .zc-name{font-size:17px;font-weight:700;flex:1;background:none;border:none;color:var(--text);
+    text-align:left;cursor:pointer;padding:0;}
+  .zone-card .zc-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .ok-chip{background:#2c323f;border:1px solid var(--border);border-radius:999px;padding:6px 16px;font-size:13.5px;font-weight:600;}
+  .ok-chip.bad{color:#f5b84c;border-color:#5a4a2a;}
 </style>
 </head>
 <body>
@@ -210,12 +264,17 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3l9-8z"/></svg>
         Menu &amp; Tutorial
       </button>
-      <button class="pill" onclick="openMenu()">
+      <button class="pill" onclick="toggleSizePanel()">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="9" width="19" height="6.5" rx="1.5"/><path d="M6.5 9v3M10.5 9v3M14.5 9v3M18.5 9v3"/></svg>
         Size &amp; Style <span class="size-chip" id="size-chip">6×2×2</span>
       </button>
       <button class="pill" id="fastener-btn" onclick="toggleFastener()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M12 7.5L6.5 16.8M12 7.5l5.5 9.3M7.4 19h9.2"/></svg>
+        <span id="fastener-icon-nodes" style="display:inline-flex;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7cc4ea" stroke-width="2"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M12 7.5L6.5 16.8M12 7.5l5.5 9.3M7.4 19h9.2"/></svg>
+        </span>
+        <span id="fastener-icon-link" style="display:none;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7cc4ea" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1.5-1.5"/></svg>
+        </span>
         <span id="fastener-label">Connectors</span>
       </button>
       <button class="pill" onclick="toggleBom()">
@@ -236,6 +295,88 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5.2" cy="10.5" r="1.9"/><circle cx="9" cy="7.2" r="2.1"/><circle cx="14.8" cy="7.2" r="2.1"/><circle cx="18.6" cy="10.5" r="1.9"/></svg>
         Done &amp; Share
       </button>
+    </div>
+
+    <div class="size-panel" id="size-panel">
+      <div class="size-head">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a5d6f5" stroke-width="2" stroke-linejoin="round"><path d="M3 21L21 3v18H3z"/><path d="M7 17v-2.5M11 17v-4M15 17v-2.5"/></svg>
+        <h3>Size, Presets &amp; Materials</h3>
+        <select id="unit-select-2" onchange="setUnitSystem(this.value)">
+          <option value="imperial">in / sq ft</option>
+          <option value="metric">cm / m²</option>
+        </select>
+        <button class="x-btn" onclick="toggleSizePanel()" aria-label="Close size panel">✕</button>
+      </div>
+      <div class="sub-card">
+        <div class="sub-head">
+          <h4>Base-Level Footprint (Level 0)</h4>
+          <span class="chip" id="footprint-chip">16.3 ft² · 84″ × 28″</span>
+        </div>
+        <div class="fp-pills" id="fp-pills"></div>
+        <div class="pill-row">
+          <span style="color:var(--muted);">Len:</span>
+          <span class="stepper"><button onclick="stepSize('L',-1)">−</button><span class="v" id="fp-l">6</span><button onclick="stepSize('L',1)">+</button></span>
+          <span style="color:var(--muted);">× Wid:</span>
+          <span class="stepper"><button onclick="stepSize('W',-1)">−</button><span class="v" id="fp-w">2</span><button onclick="stepSize('W',1)">+</button></span>
+          <button class="pill accent" id="apply-fp-btn" onclick="applyFootprint()" style="margin-left:auto;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 4v16M10 4v16M16 4v16M22 4v16M2 10h20M2 16h20" transform="scale(0.92) translate(1,1)"/></svg>
+            <span id="apply-fp-label">Apply 6×2</span>
+          </button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;">
+          <select class="full-select" id="layout-select" onchange="loadPreset(this.value);this.selectedIndex=0;">
+            <option value="">Starter layout…</option>
+            <option value="2x4">2×4 Standard</option>
+            <option value="2x6loft">2×6 Lofted</option>
+            <option value="lshape">L-Shape Corner</option>
+            <option value="stacked">Stacked Double</option>
+            <option value="blank">Blank Canvas</option>
+          </select>
+          <div>
+            <button class="pill" onclick="toggleFastener()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7cc4ea" stroke-width="2"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M12 7.5L6.5 16.8M12 7.5l5.5 9.3M7.4 19h9.2"/></svg>
+              <span id="joints-label">Joints: Connectors</span>
+            </button>
+          </div>
+          <select class="full-select" id="grid-color-select" onchange="setGridColor(this.value)">
+            <option value="white">White Grid</option>
+            <option value="black">Black Grid</option>
+            <option value="silver">Silver Grid</option>
+          </select>
+        </div>
+      </div>
+      <div class="sub-card">
+        <div class="sub-head">
+          <h4>Workspace Envelope (up to 24×24×8)</h4>
+          <span class="chip" id="env-chip">84″ × 28″ × 28″</span>
+        </div>
+        <div class="env-sliders">
+          <div>
+            <label id="env-l-label">Len (84″)</label>
+            <div class="slider-row"><input type="range" id="env-l" min="1" max="24" value="6" oninput="setEnvelope('L',this.value)"><span class="sv" id="env-l-v">6</span></div>
+          </div>
+          <div>
+            <label id="env-w-label">Wid (28″)</label>
+            <div class="slider-row"><input type="range" id="env-w" min="1" max="24" value="2" oninput="setEnvelope('W',this.value)"><span class="sv" id="env-w-v">2</span></div>
+          </div>
+          <div>
+            <label id="env-h-label">Hgt (28″)</label>
+            <div class="slider-row"><input type="range" id="env-h" min="1" max="8" value="2" oninput="setEnvelope('H',this.value)"><span class="sv" id="env-h-v">2</span></div>
+          </div>
+        </div>
+        <div class="room-row" style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px;">
+          <div>
+            <div class="rt">Room / Space Boundary</div>
+            <div class="rs">Outline available floor or table space</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="room-toggle-2" onchange="toggleRoom(this.checked)"><span class="track"></span></label>
+        </div>
+        <div class="pill-row" id="room-inputs-2" style="display:none;margin-top:12px;">
+          <span style="color:var(--muted);">Room (<span class="unit-dim-label">in</span>):</span>
+          <input type="number" id="room-w-2" placeholder="Width (e.g. 84)" style="width:150px;" onchange="updateRoomBoundary()">
+          <input type="number" id="room-l-2" placeholder="Length (e.g. 56)" style="width:150px;" onchange="updateRoomBoundary()">
+        </div>
+      </div>
     </div>
 
     <div class="tabs" id="tabs">
@@ -384,7 +525,8 @@
   let zones = [{ id:'z1', name:'Main Cage', color:'#38bdf8', pigs:2 }];
   let items = [], pigMeshes = [], history = [], redoStack = [];
   let baseSize = { L:6, W:2, H:2 };
-  let envelope = { L:24, W:24 };
+  let envSize = { L:6, W:2, H:2 };
+  let envelope = { L:6, W:2 };
   let camPresetIdx = 0;
 
   const canvas = document.getElementById('three-canvas');
@@ -414,9 +556,12 @@
   let baseGrid = null;
   function drawBaseGrid(){
     if (baseGrid) scene.remove(baseGrid);
-    const size = Math.max(envelope.W, envelope.L);
-    baseGrid = new THREE.GridHelper(size, size, 0xb9c4d4, 0xdbe2ec);
-    baseGrid.position.set(size/2, 0, size/2);
+    const pts = [];
+    for (let x=0;x<=envelope.W;x++) pts.push(x,0,0, x,0,envelope.L);
+    for (let z=0;z<=envelope.L;z++) pts.push(0,0,z, envelope.W,0,z);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pts,3));
+    baseGrid = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color:0xd3dce8 }));
     scene.add(baseGrid);
   }
   drawBaseGrid();
@@ -460,9 +605,10 @@
     return geo;
   }
   const panelGeo = wirePanelGeometry();
-  const wireMat = new THREE.MeshStandardMaterial({ color:0xb9bec7, metalness:0.55, roughness:0.4 });
+  const wireMat = new THREE.MeshStandardMaterial({ color:0xd7dbe0, metalness:0.35, roughness:0.45 });
   const acrylicMat = new THREE.MeshPhysicalMaterial({ color:0xbfe3f5, transparent:true, opacity:0.35, roughness:0.1 });
   const connectorMat = new THREE.MeshStandardMaterial({ color:0x1c1f26, roughness:0.6 });
+  const connectorGeo = new THREE.SphereGeometry(0.07, 12, 10);
   const trayMat = new THREE.MeshStandardMaterial({ color:0x3f7fbf, roughness:0.65 });
   const trayWallMat = new THREE.MeshStandardMaterial({ color:0x3570ad, roughness:0.65 });
   const rampMat = new THREE.MeshStandardMaterial({ color:0x5aa3d8, roughness:0.6 });
@@ -509,15 +655,37 @@
         const mesh = new THREE.Mesh(panelGeo, item.type==='acrylic' ? acrylicMat : wireMat);
         mesh.castShadow = true;
         if (item.type==='door'){
+          const hinge = item.hinge || 'left';
+          const ang = (item.angle || 55) * Math.PI/180;
           const pivot = new THREE.Group();
+          const clip = new THREE.Mesh(new THREE.BoxGeometry(0.09,0.13,0.1), connectorMat);
+          if (hinge==='right'){
+            pivot.position.set(1,0,0);
+            mesh.position.set(-1,0,0);
+            clip.position.set(-0.97,0.5,0);
+            if (item.open) pivot.rotation.y = item.outward ? ang : -ang;
+          } else if (hinge==='top'){
+            pivot.position.set(0,1,0);
+            mesh.position.set(0,-1,0);
+            clip.position.set(0.5,-0.97,0);
+            if (item.open) pivot.rotation.x = item.outward ? -ang : ang;
+          } else if (hinge==='bottom'){
+            clip.position.set(0.5,0.97,0);
+            if (item.open) pivot.rotation.x = item.outward ? ang : -ang;
+          } else {
+            clip.position.set(0.97,0.5,0);
+            if (item.open) pivot.rotation.y = item.outward ? -ang : ang;
+          }
           pivot.add(mesh);
           [0.2,0.76].forEach(hy=>{
             const zt = new THREE.Mesh(new THREE.TorusGeometry(0.045,0.013,6,12), connectorMat);
-            zt.position.set(0,hy,0); pivot.add(zt);
+            if (hinge==='right') zt.position.set(0,hy,0);
+            else if (hinge==='top') zt.position.set(hy+0.04,0,0);
+            else if (hinge==='bottom') zt.position.set(hy+0.04,0,0);
+            else zt.position.set(0,hy,0);
+            pivot.add(zt);
           });
-          const clip = new THREE.Mesh(new THREE.BoxGeometry(0.09,0.13,0.1), connectorMat);
-          clip.position.set(0.97,0.5,0); pivot.add(clip);
-          if (item.open) pivot.rotation.y = item.outward ? -Math.PI*0.45 : Math.PI*0.45;
+          pivot.add(clip);
           g.add(pivot);
         } else g.add(mesh);
         [[0,0],[1,0],[0,1],[1,1]].forEach(([cx,cy])=>{
@@ -626,7 +794,7 @@
     connectorPts.forEach(key=>{
       const [x,y,z] = key.split(',').map(Number);
       if (isolateLevel && y !== currentLevel && y !== currentLevel+1) return;
-      const c = new THREE.Mesh(new THREE.BoxGeometry(0.11,0.11,0.11), connectorMat);
+      const c = new THREE.Mesh(connectorGeo, connectorMat);
       c.position.set(x,y,z);
       buildGroup.add(c);
     });
@@ -634,7 +802,9 @@
     updateZonesUI();
     updateBOM();
     updateBuildChips();
+    if (activeTab==='doors' && !suppressDoorList) renderDoorList();
   }
+  let suppressDoorList = false;
 
   // Interaction
   const raycaster = new THREE.Raycaster();
@@ -731,7 +901,8 @@
     if (['wall','acrylic','door','beamH'].includes(activeTool)){
       const wx = edgeDir==='x' && fx>0.5 ? gx+1 : gx;
       const wz = edgeDir==='z' && fz>0.5 ? gz+1 : gz;
-      items.push({ id, type:activeTool, x:wx, y:currentLevel, z:wz, dir:edgeDir, outward:doorSwingOutward, open:false });
+      items.push({ id, type:activeTool, x:wx, y:currentLevel, z:wz, dir:edgeDir,
+                   outward:doorSwingOutward, open:false, hinge:'left', angle:55 });
       completeTutorialIf('wall');
     } else if (activeTool==='beamV'){
       items.push({ id, type:'beamV', x:Math.round(pt.x), y:currentLevel, z:Math.round(pt.z) });
@@ -752,24 +923,23 @@
       { tool:'gridFloor', name:'Grid Floor', sub:'Loft / roof', key:'3', icon:'floor' },
       { tool:'coroplast', name:'Coroplast', sub:'Liner tray', key:'4', icon:'layers' },
       { tool:'beamV', name:'Support Beam', sub:'Steel bracket', key:'5', icon:'beam' },
-      { tool:'beamH', name:'Support Bar', sub:'Horizontal dowel', key:'6', icon:'bar' },
+      { tool:'beamH', name:'Support Bar', sub:'Horizontal dowel', icon:'bar' },
       { tool:'erase', name:'Erase', sub:'Remove part', key:'9', icon:'erase' },
     ]},
-    doors: { label:'Doors & Ramps', tools:[
-      { tool:'door', name:'Zip-Tie Door', sub:'Binder clip latch', key:'1', icon:'door' },
-      { tool:'ramp', name:'Gentle Ramp', sub:'Auto-cuts coroplast', key:'2', icon:'stairs' },
+    doors: { label:'Access & Elevation Connectors', tools:[
+      { tool:'door', name:'Zip-Tie Door', sub:'Binder clip latch', key:'6', icon:'door' },
+      { tool:'ramp', name:'Gentle Ramp', sub:'Auto-cuts coroplast', key:'7', icon:'stairs' },
       { tool:'erase', name:'Erase', sub:'Remove part', key:'9', icon:'erase' },
     ]},
-    items: { label:'Accessories & Enrichment', tools:[
-      { tool:'bowl', name:'Food Bowl', sub:'Pellets & veggies', key:'1', icon:'bowl' },
-      { tool:'bottle', name:'Water Bottle', sub:'Side mount', key:'2', icon:'bottle' },
-      { tool:'igloo', name:'Igloo Hide', sub:'Cozy shelter', key:'3', icon:'igloo' },
-      { tool:'bed', name:'Cozy Bed', sub:'Fleece cuddle cup', key:'4', icon:'bed' },
-      { tool:'hay', name:'Hay Box', sub:'Unlimited hay', key:'5', icon:'hay' },
-      { tool:'erase', name:'Erase', sub:'Remove part', key:'9', icon:'erase' },
+    items: { label:'Habitat Enrichment & Feeding', tools:[
+      { tool:'bowl', name:'Ceramic Food Bowl', sub:'Tip-proof pellet dish', icon:'bowl' },
+      { tool:'bottle', name:'Side Water Bottle', sub:'Snaps to nearest wall', icon:'bottle' },
+      { tool:'igloo', name:'Hideout Dome Igloo', sub:'Cozy shaded shelter', icon:'igloo' },
+      { tool:'bed', name:'Fleece Cuddle Bed', sub:'Plush bolstered lounger', icon:'bed' },
+      { tool:'hay', name:'Wooden Hay Feeder', sub:'Timothy hay kitchen box', icon:'hay' },
     ]},
-    zones: { label:'Cage Zones & Capacity', tools:[
-      { tool:'assignZone', name:'Paint Zone', sub:'Click coroplast tiles', key:'1', icon:'paint' },
+    zones: { label:'Cage Zones & Guinea Pig Capacity', tools:[
+      { tool:'assignZone', name:'Paint Tray', sub:'Click coroplast tiles', icon:'paint' },
     ]},
   };
   const icons = {
@@ -793,44 +963,139 @@
   function renderTabPanel(){
     const wrap = document.getElementById('tab-panels');
     const def = toolDefs[activeTab];
-    let html = `<p class="tool-section-label">${def.label}</p><div class="tool-grid" style="margin-top:10px;">`;
+    let html = '';
+    if (activeTab==='doors'){
+      html = `<p class="tool-section-label">${def.label}</p>
+        <div class="icon-tool-row" style="margin-top:12px;">` +
+        def.tools.map(t=>`<button class="icon-tool ${activeTool===t.tool?'active':''}" data-tool="${t.tool}"
+          title="${t.name}" onclick="selectTool('${t.tool}')">
+          <span class="ic">${icons[t.icon]}</span><span class="keycap">Key ${t.key}</span></button>`).join('') +
+        `</div><div id="door-list"></div>`;
+      wrap.innerHTML = html;
+      renderDoorList();
+      return;
+    }
+    if (activeTab==='items'){
+      html = `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <p class="tool-section-label" style="flex:1;min-width:140px;">${def.label}</p>
+          <span class="keycap">Key 8</span>
+          <button class="icon-tool ${activeTool==='erase'?'active':''}" data-tool="erase" onclick="selectTool('erase')">
+            <span class="ic">${icons.erase}</span> Erase Item <span class="keycap">Key 9</span></button>
+        </div><div style="margin-top:14px;">` +
+        def.tools.map(t=>`<button class="item-row ${activeTool===t.tool?'active':''}" data-tool="${t.tool}" onclick="selectTool('${t.tool}')">
+          <span class="ic">${icons[t.icon]}</span>
+          <span><span class="tn">${t.name}</span><br><span class="ts">${t.sub}</span></span></button>`).join('') +
+        '</div>';
+      wrap.innerHTML = html;
+      return;
+    }
+    if (activeTab==='zones'){
+      html = `<p class="tool-section-label">${def.label}</p>
+        <div class="pill-row" style="margin-top:12px;">
+          <button class="pill ${activeTool==='assignZone'?'accent':''}" data-tool="assignZone" onclick="selectTool('assignZone')">
+            ${icons.paint} Paint Tray</button>
+          <button class="pill" onclick="addNewZone()">+ Add Zone</button>
+          <button class="pill" onclick="autoSplitTrays()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8M12 13L5 6M12 13l7-7M3 6h4M17 6h4"/></svg>
+            Auto-Split Trays</button>
+        </div>
+        <div id="zone-cards"></div>
+        <p style="color:var(--muted);font-size:13.5px;margin:14px 2px 0;">Humane standard: 7.5 ft² single-level for 1 pig + 3.0 ft² per extra pig.</p>`;
+      wrap.innerHTML = html;
+      updateZonesUI();
+      return;
+    }
+    html = `<p class="tool-section-label">${def.label}</p><div class="tool-grid" style="margin-top:10px;">`;
     def.tools.forEach(t=>{
       html += `<button class="tool-card ${activeTool===t.tool?'active':''}" data-tool="${t.tool}" onclick="selectTool('${t.tool}')">
         <span class="ic">${icons[t.icon]}</span>
         <span class="tt"><span class="tn">${t.name}</span><br><span class="ts">${t.sub}</span></span>
-        <span class="keycap">Key ${t.key}</span></button>`;
+        ${t.key?`<span class="keycap">Key ${t.key}</span>`:''}</button>`;
     });
     html += '</div>';
-    if (activeTab==='doors'){
-      html += `<div class="pill-row" style="margin-top:12px;">
-        <button class="pill" onclick="flipDoorDirection()">⇄ Swing: <span id="swing-dir-label">${doorSwingOutward?'Outward':'Inward'}</span></button>
-        <span style="color:var(--muted);font-size:13.5px;">Tip: Press &amp; hold (long-click) any door to unclip and swing open/closed.</span></div>`;
-    }
-    if (activeTab==='zones'){
-      html += `<div class="pill-row" style="margin-top:12px;">
-        <select id="active-zone-select" onchange="activeZoneId=this.value"></select>
-        <button class="pill" onclick="addNewZone()">+ Add New Cage Zone</button></div>
-        <div id="zone-editors" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;"></div>
-        <p style="color:var(--muted);font-size:13.5px;margin:10px 2px 0;">Guideline: 7.5 sq ft for the first pig + 3 sq ft per extra pig. Loft space is a bonus; the base floor counts most.</p>`;
-    }
     wrap.innerHTML = html;
-    if (activeTab==='zones') updateZonesUI();
+  }
+  function renderDoorList(){
+    const box = document.getElementById('door-list');
+    if (!box) return;
+    const doors = items.filter(i=>i.type==='door');
+    let html = `<div class="door-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h4>Zip-Tie Doors &amp; Binder Clips (${doors.length})</h4>
+        <button class="pill" onclick="swingAllDoors()">Swing All</button>
+      </div>`;
+    if (!doors.length)
+      html += `<p style="color:var(--muted);font-size:14px;margin:12px 0 0;">No doors yet. Pick the door tool (Key 6) and click a wall edge. Long-click a door in 3D to swing it.</p>`;
+    doors.forEach(d=>{
+      const hinge = d.hinge || 'left';
+      html += `<div style="border-top:1px solid var(--border);margin-top:14px;padding-top:14px;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span style="color:var(--muted);font-size:13.5px;flex:1;min-width:150px;">Door: XY:${d.x},${d.y},${d.z} · Long-click door in 3D to swing</span>
+          <select onchange="setDoorProp('${d.id}','outward',this.value==='out')" style="min-width:170px;padding:11px 14px;border-radius:12px;background:#2c323f;">
+            <option value="out" ${d.outward?'selected':''}>Outward</option>
+            <option value="in" ${!d.outward?'selected':''}>Inward</option>
+          </select>
+        </div>
+        <div class="hinge-row">
+          ${['left','right','top','bottom'].map(h=>
+            `<button class="hinge-btn ${hinge===h?'active':''}" onclick="setDoorProp('${d.id}','hinge','${h}')">${h[0].toUpperCase()+h.slice(1)}</button>`).join('')}
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <span style="font-size:15px;">Swing angle</span>
+          <input type="range" min="10" max="120" value="${d.angle||55}" style="flex:1;accent-color:var(--accent);"
+            oninput="setDoorAngle('${d.id}',this.value)">
+          <span id="angle-${d.id}" style="font-weight:700;min-width:44px;text-align:right;">${d.angle||55}°</span>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+    box.innerHTML = html;
+  }
+  function setDoorProp(id, prop, val){
+    const d = items.find(i=>i.id===id);
+    if (!d) return;
+    d[prop] = val;
+    if (prop==='outward') doorSwingOutward = val;
+    renderAll();
+  }
+  function setDoorAngle(id, val){
+    const d = items.find(i=>i.id===id);
+    if (!d) return;
+    d.angle = parseInt(val);
+    d.open = true;
+    const el = document.getElementById('angle-'+id);
+    if (el) el.textContent = val + '°';
+    suppressDoorList = true;
+    renderAll();
+    suppressDoorList = false;
+  }
+  function swingAllDoors(){
+    const doors = items.filter(i=>i.type==='door');
+    const anyClosed = doors.some(d=>!d.open);
+    doors.forEach(d=>d.open = anyClosed);
+    renderAll();
   }
   function switchTab(tab){
     activeTab = tab;
     document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
     if (tab==='zones') activeTool = 'assignZone';
-    else if (activeTool==='assignZone') activeTool = toolDefs[tab].tools[0].tool;
+    else if (!toolDefs[tab].tools.some(t=>t.tool===activeTool) && activeTool!=='erase')
+      activeTool = toolDefs[tab].tools[0].tool;
     renderTabPanel();
   }
   function selectTool(tool){
     activeTool = tool;
-    document.querySelectorAll('.tool-card').forEach(b=>b.classList.toggle('active', b.dataset.tool===tool));
+    document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active', b.dataset.tool===tool));
   }
   function toggleFastener(){
     fastenerType = fastenerType==='connectors' ? 'zipties' : 'connectors';
+    const isConn = fastenerType==='connectors';
     document.getElementById('fastener-label').textContent =
-      fastenerType==='connectors' ? 'Connectors' : 'Heavy-Duty Zip Ties';
+      isConn ? 'Connectors' : 'Heavy-Duty Zip Ties';
+    document.getElementById('fastener-icon-nodes').style.display = isConn ? 'inline-flex' : 'none';
+    document.getElementById('fastener-icon-link').style.display = isConn ? 'none' : 'inline-flex';
+    document.getElementById('joints-label').textContent =
+      isConn ? 'Joints: Connectors' : 'Joints: Heavy-Duty Zip Ties';
     updateBOM();
   }
   function flipDoorDirection(){
@@ -904,37 +1169,106 @@
   }
 
   // Zones & materials
-  function zoneSqFt(z){
-    return items.filter(i=>i.type==='coroplast' && i.zoneId===z.id).length * (14*14/144);
+  function zoneAreas(z){
+    const tiles = items.filter(i=>i.type==='coroplast' && i.zoneId===z.id);
+    const perLevel = {};
+    tiles.forEach(t=>perLevel[t.y] = (perLevel[t.y]||0)+1);
+    const flatTiles = Math.max(0, ...Object.values(perLevel));
+    const f = 14*14/144;
+    return { flat: flatTiles*f, total: tiles.length*f };
+  }
+  function zoneSqFt(z){ return zoneAreas(z).flat; }
+  function fmtArea(sqFt){
+    return unitSystem==='imperial' ? `${sqFt.toFixed(1)} ft²` : `${(sqFt*0.0929).toFixed(2)} m²`;
   }
   function updateZonesUI(){
     const z = zones.find(zz=>zz.id===activeZoneId) || zones[0];
-    const sqFt = zoneSqFt(z);
-    const area = unitSystem==='imperial' ? `${sqFt.toFixed(1)} ft²` : `${(sqFt*0.0929).toFixed(2)} m²`;
-    const ok = sqFt >= (z.pigs>0 ? 7.5+(z.pigs-1)*3 : 0);
+    const flat = zoneAreas(z).flat;
+    const ok = flat >= (z.pigs>0 ? 7.5+(z.pigs-1)*3 : 0);
     document.getElementById('zone-chip').innerHTML =
       `<span class="dot" style="background:${z.color}"></span> ${z.name}
-       <span class="meta">${area} · ${z.pigs}p</span>
+       <span class="meta">${fmtArea(flat)} · ${z.pigs}p</span>
        <span class="ok ${ok?'':'warn'}"></span>`;
-    const sel = document.getElementById('active-zone-select');
-    const eds = document.getElementById('zone-editors');
-    if (sel){
-      sel.innerHTML = zones.map(zz=>
-        `<option value="${zz.id}" ${zz.id===activeZoneId?'selected':''}>${zz.name}</option>`).join('');
-    }
-    if (eds){
-      eds.innerHTML = zones.map(zz=>{
-        const sq = zoneSqFt(zz);
+    const cards = document.getElementById('zone-cards');
+    if (cards){
+      cards.innerHTML = zones.map(zz=>{
+        const a = zoneAreas(zz);
         const req = zz.pigs>0 ? 7.5+(zz.pigs-1)*3 : 0;
-        return `<div class="zone-editor">
-          <span class="zone-dot" style="background:${zz.color}"></span>
-          <input type="text" value="${zz.name}" style="width:110px;" onchange="renameZone('${zz.id}',this.value)">
-          <span>${sq.toFixed(1)} sq ft ${sq>=req?'✅':'⚠️'}</span>
-          <span>Pigs:</span>
-          <input type="number" value="${zz.pigs}" min="0" max="20" style="width:56px;" onchange="setZonePigs('${zz.id}',this.value)">
+        const good = a.flat >= req;
+        return `<div class="zone-card ${zz.id===activeZoneId?'active':''}" onclick="selectZone('${zz.id}')">
+          <div class="zc-top">
+            <span class="zc-dot" style="background:${zz.color}"></span>
+            <button class="zc-name" title="Tap to rename" onclick="event.stopPropagation();renameZonePrompt('${zz.id}')">${zz.name}</button>
+            <span class="stepper">
+              <button onclick="event.stopPropagation();stepZonePigs('${zz.id}',-1)">−</button>
+              <span class="v">${zz.pigs}</span>
+              <button onclick="event.stopPropagation();stepZonePigs('${zz.id}',1)">+</button>
+            </span>
+          </div>
+          <div class="zc-bottom">
+            <span>${fmtArea(a.flat)} flat (${fmtArea(a.total)} total)</span>
+            <span class="ok-chip ${good?'':'bad'}">${good?'OK':'Small'} · Req ${fmtArea(req)}</span>
+          </div>
         </div>`;
       }).join('');
     }
+  }
+  function selectZone(id){ activeZoneId = id; updateZonesUI(); }
+  function stepZonePigs(id, d){
+    const z = zones.find(x=>x.id===id);
+    if (z){ z.pigs = Math.min(20, Math.max(0, z.pigs+d)); renderAll(); }
+  }
+  function renameZonePrompt(id){
+    const z = zones.find(x=>x.id===id);
+    if (!z) return;
+    const name = prompt('Zone name:', z.name);
+    if (name) { z.name = name; renderAll(); }
+  }
+  function autoSplitTrays(){
+    const tiles = items.filter(i=>i.type==='coroplast');
+    if (!tiles.length) return;
+    saveHistory();
+    const key = t=>`${t.x},${t.y},${t.z}`;
+    const map = new Map(tiles.map(t=>[key(t),t]));
+    const ramps = items.filter(i=>i.type==='ramp');
+    const seen = new Set(), comps = [];
+    tiles.forEach(t=>{
+      if (seen.has(key(t))) return;
+      const comp = [], stack = [t];
+      seen.add(key(t));
+      while (stack.length){
+        const c = stack.pop();
+        comp.push(c);
+        [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].forEach(([dx,dy,dz])=>{
+          const n = map.get(`${c.x+dx},${c.y+dy},${c.z+dz}`);
+          if (n && !seen.has(key(n))){ seen.add(key(n)); stack.push(n); }
+        });
+        // A ramp links the tray below to the tray above near it.
+        ramps.forEach(r=>{
+          if (Math.abs(r.x-c.x)<=1 && Math.abs(r.z-c.z)<=1){
+            [r.y, r.y+1].forEach(ly=>{
+              for (let dx=-1;dx<=1;dx++) for (let dz=-1;dz<=1;dz++){
+                const n = map.get(`${r.x+dx},${ly},${r.z+dz}`);
+                if (n && !seen.has(key(n))){ seen.add(key(n)); stack.push(n); }
+              }
+            });
+          }
+        });
+      }
+      comps.push(comp);
+    });
+    const palette = ['#38bdf8','#f472b6','#34d399','#fbbf24','#a78bfa'];
+    comps.forEach((comp, idx)=>{
+      let zone = zones[idx];
+      if (!zone){
+        zone = { id:'z'+(zones.length+1)+'_'+Date.now().toString(36),
+                 name:'Cage '+(zones.length+1), color:palette[zones.length%palette.length], pigs:1 };
+        zones.push(zone);
+      }
+      comp.forEach(t=>t.zoneId = zone.id);
+    });
+    activeZoneId = zones[0].id;
+    renderAll();
   }
   function addNewZone(){
     const palette = ['#38bdf8','#f472b6','#34d399','#fbbf24','#a78bfa'];
@@ -1071,6 +1405,10 @@
       addItem('igloo',0,0,0); addItem('hay',1,0,5); addItem('bowl',1,0,4);
       addItem('bed',0,2,1); addItem('hay',1,2,5); addItem('bottle',0,2,3);
     }
+    envSize = { L:baseSize.L, W:baseSize.W, H:baseSize.H };
+    if (name==='blank') envSize = { L:24, W:24, H:8 };
+    envelope = { L:envSize.L, W:envSize.W };
+    drawBaseGrid();
     syncSizeSteppers();
     closeMenu();
     setLevel(0);
@@ -1086,15 +1424,62 @@
     document.getElementById('size-w').textContent = baseSize.W;
     document.getElementById('size-h').textContent = baseSize.H;
     document.getElementById('build-base-label').textContent = `Build ${baseSize.L}×${baseSize.W} Base`;
+    document.getElementById('fp-l').textContent = baseSize.L;
+    document.getElementById('fp-w').textContent = baseSize.W;
+    document.getElementById('apply-fp-label').textContent = `Apply ${baseSize.L}×${baseSize.W}`;
+    const dim = v => unitSystem==='imperial' ? `${v*14}″` : `${Math.round(v*35.56)} cm`;
+    document.getElementById('footprint-chip').textContent =
+      `${fmtArea(baseSize.L*baseSize.W*14*14/144)} · ${dim(baseSize.L)} × ${dim(baseSize.W)}`;
+    document.querySelectorAll('.fp-pill').forEach(p=>
+      p.classList.toggle('active', +p.dataset.l===baseSize.L && +p.dataset.w===baseSize.W));
+    syncEnvelopeUI();
+  }
+  function syncEnvelopeUI(){
+    const dim = v => unitSystem==='imperial' ? `${v*14}″` : `${Math.round(v*35.56)} cm`;
+    document.getElementById('env-chip').textContent =
+      `${dim(envSize.L)} × ${dim(envSize.W)} × ${dim(envSize.H)}`;
+    [['l','L','Len'],['w','W','Wid'],['h','H','Hgt']].forEach(([id,axis,label])=>{
+      document.getElementById('env-'+id).value = envSize[axis];
+      document.getElementById('env-'+id+'-v').textContent = envSize[axis];
+      document.getElementById('env-'+id+'-label').textContent = `${label} (${dim(envSize[axis])})`;
+    });
   }
   function stepSize(axis, d){
     const max = axis==='H' ? MAX_H : 24;
     baseSize[axis] = Math.min(max, Math.max(1, baseSize[axis]+d));
     syncSizeSteppers();
   }
-  function resizeEnvelope(){
-    envelope = { L:Math.max(baseSize.L,4), W:Math.max(baseSize.W,4) };
+  function toggleSizePanel(){
+    document.getElementById('size-panel').classList.toggle('open');
+    syncSizeSteppers();
+  }
+  const footprintPresets = [
+    { L:3, W:2, name:'2×3 Cozy', pigs:'1 Pig' },
+    { L:4, W:2, name:'2×4 Standard', pigs:'1–2 Pigs' },
+    { L:5, W:2, name:'2×5 Spacious', pigs:'2–3 Pigs' },
+    { L:6, W:2, name:'2×6 Jumbo', pigs:'3–4 Pigs' },
+    { L:4, W:3, name:'3×4 Wide', pigs:'2–3 Pigs' },
+  ];
+  function renderFootprintPills(){
+    document.getElementById('fp-pills').innerHTML = footprintPresets.map(p=>
+      `<button class="fp-pill" data-l="${p.L}" data-w="${p.W}"
+        onclick="baseSize.L=${p.L};baseSize.W=${p.W};syncSizeSteppers()">${p.name} <span>(${p.pigs})</span></button>`).join('');
+  }
+  function setEnvelope(axis, val){
+    envSize[axis] = parseInt(val);
+    envelope = { L:envSize.L, W:envSize.W };
     drawBaseGrid();
+    syncEnvelopeUI();
+  }
+  function setGridColor(name){
+    wireMat.color.set(name==='black' ? 0x2a2d33 : name==='silver' ? 0x9aa3ae : 0xd7dbe0);
+    floorGridMat.color.set(name==='black' ? 0x2a2d33 : name==='silver' ? 0x9aa3ae : 0xc3c9d1);
+  }
+  function resizeEnvelope(){
+    envSize = { L:baseSize.L, W:baseSize.W, H:baseSize.H };
+    envelope = { L:envSize.L, W:envSize.W };
+    drawBaseGrid();
+    syncSizeSteppers();
     closeMenu();
   }
   function buildBase(){
@@ -1102,29 +1487,43 @@
     saveHistory();
     items = [];
     resetZones(2);
-    envelope = { L:Math.max(envelope.L, baseSize.L), W:Math.max(envelope.W, baseSize.W) };
+    envSize = { L:Math.max(envSize.L, baseSize.L), W:Math.max(envSize.W, baseSize.W), H:baseSize.H };
+    envelope = { L:envSize.L, W:envSize.W };
     drawBaseGrid();
     buildFootprint(rectCells(baseSize.W, baseSize.L), baseSize.H, 'z1', {});
     closeMenu();
     setLevel(0);
+    syncSizeSteppers();
     renderAll();
     frameCamera();
   }
+  function applyFootprint(){
+    baseSize.H = envSize.H;
+    buildBase();
+  }
   function setUnitSystem(sys){
     unitSystem = sys;
+    document.getElementById('unit-select').value = sys;
+    document.getElementById('unit-select-2').value = sys;
     document.querySelectorAll('.unit-dim-label').forEach(el=>el.textContent = sys==='imperial'?'in':'cm');
+    syncSizeSteppers();
     renderAll();
   }
-  function toggleRoom(){
-    const on = document.getElementById('room-toggle').checked;
+  function toggleRoom(on){
+    if (on === undefined) on = document.getElementById('room-toggle').checked;
+    document.getElementById('room-toggle').checked = on;
+    document.getElementById('room-toggle-2').checked = on;
     document.getElementById('room-inputs').style.display = on ? 'flex' : 'none';
+    document.getElementById('room-inputs-2').style.display = on ? 'flex' : 'none';
     if (!on){ while (roomGroup.children.length) roomGroup.remove(roomGroup.children[0]); }
     else updateRoomBoundary();
   }
   function updateRoomBoundary(){
     while (roomGroup.children.length) roomGroup.remove(roomGroup.children[0]);
-    const rw = parseFloat(document.getElementById('room-w').value);
-    const rl = parseFloat(document.getElementById('room-l').value);
+    const rw = parseFloat(document.getElementById('room-w').value) ||
+               parseFloat(document.getElementById('room-w-2').value);
+    const rl = parseFloat(document.getElementById('room-l').value) ||
+               parseFloat(document.getElementById('room-l-2').value);
     if (!rw || !rl) return;
     const unit = unitSystem==='imperial' ? 14 : 35.56;
     const gw = rw/unit, gl = rl/unit;
@@ -1274,9 +1673,12 @@
     if (e.target.tagName==='INPUT' || e.target.tagName==='SELECT') return;
     if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ e.preventDefault(); undo(); }
     if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='y'){ e.preventDefault(); redo(); }
-    const def = toolDefs[activeTab];
-    const match = def.tools.find(t=>t.key===e.key);
-    if (match) selectTool(match.tool);
+    const globalKeys = { '1':['structure','wall'], '2':['structure','acrylic'],
+      '3':['structure','gridFloor'], '4':['structure','coroplast'], '5':['structure','beamV'],
+      '6':['doors','door'], '7':['doors','ramp'], '9':[activeTab,'erase'] };
+    if (e.key==='8'){ switchTab('items'); return; }
+    const gk = globalKeys[e.key];
+    if (gk){ if (gk[0]!==activeTab) switchTab(gk[0]); selectTool(gk[1]); }
   });
 
   function animate(){
@@ -1287,6 +1689,7 @@
 
   // Init: her 6x2x2 lofted build behind the welcome menu, like the original.
   renderLayoutCards();
+  renderFootprintPills();
   renderTabPanel();
   loadPreset('2x6loft', true);
   history = []; redoStack = []; syncUndoButtons();
