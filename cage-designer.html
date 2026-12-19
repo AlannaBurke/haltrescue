@@ -1747,6 +1747,28 @@
     const el = document.getElementById('bom-strip');
     el.style.display = el.style.display==='none' ? 'flex' : 'none';
   }
+  function coroplastSheets(){
+    // One tray per zone per level: footprint plus 6-inch walls on every side.
+    const trays = [];
+    zones.forEach(z=>{
+      const levels = [...new Set(items.filter(i=>i.type==='coroplast' && i.zoneId===z.id).map(i=>i.y))];
+      levels.forEach(y=>{
+        const tiles = items.filter(i=>i.type==='coroplast' && i.zoneId===z.id && i.y===y);
+        if (!tiles.length) return;
+        const spanX = Math.max(...tiles.map(i=>i.x+1)) - Math.min(...tiles.map(i=>i.x));
+        const spanZ = Math.max(...tiles.map(i=>i.z+1)) - Math.min(...tiles.map(i=>i.z));
+        const wFt = (spanX*14 + 12) / 12, lFt = (spanZ*14 + 12) / 12;
+        trays.push({ zone:z.name, level:y+1, wFt, lFt, area:wFt*lFt });
+      });
+    });
+    const total = trays.reduce((a,t)=>a+t.area, 0);
+    const full = Math.floor(total / 32);
+    const rem = total - full*32;
+    const sheets = [];
+    if (full) sheets.push(`${full} × 32 sq ft sheet${full>1?'s':''} (4×8 ft)`);
+    if (rem > 0.1) sheets.push(`1 × ${Math.ceil(rem)} sq ft sheet`);
+    return { trays, total, sheets };
+  }
   function updateBOM(){
     const count = t=>items.filter(i=>i.type===t).length;
     const grids = count('wall')+count('gridFloor')+count('door')+count('cover')+count('reinforce');
@@ -1764,6 +1786,9 @@
         <div style="border-top:1px solid var(--border);margin:6px 0;"></div>
         ${row('Clear acrylic panes', count('acrylic'))}
         ${row('Coroplast tiles', count('coroplast'))}
+        ${(()=>{ const c = coroplastSheets();
+          return c.trays.map(t=>row(`Coroplast tray, ${t.zone} Level ${t.level} (${t.lFt.toFixed(1)}×${t.wFt.toFixed(1)} ft)`, t.area.toFixed(1)+' sq ft')).join('') +
+            row('Coroplast sheets to buy', c.sheets.join(' + ') || 'none'); })()}
         ${row('Support beams', count('beamV')+count('beamH'))}
         ${row('Ramps', count('ramp'))}
         ${row(fastenerType==='connectors'?'Connectors (approx.)':'Zip ties (approx.)', grids*4)}
@@ -2195,7 +2220,12 @@
     });
     const count = t=>items.filter(i=>i.type===t).length;
     summary += `• Parts: ${items.length} (${count('wall')+count('gridFloor')+count('door')+count('cover')+count('reinforce')} grids, ` +
-      `${count('coroplast')} coroplast tiles, ${count('beamV')+count('beamH')} support beams, ${count('ramp')} ramps)`;
+      `${count('coroplast')} coroplast tiles, ${count('beamV')+count('beamH')} support beams, ${count('ramp')} ramps)\n`;
+    { const c = coroplastSheets();
+      c.trays.forEach(t=>{
+        summary += `• Coroplast tray (${t.zone}, Level ${t.level}): ${t.lFt.toFixed(1)}×${t.wFt.toFixed(1)} ft = ${t.area.toFixed(1)} sq ft\n`;
+      });
+      summary += `• Coroplast sheets to buy: ${c.sheets.join(' + ') || 'none'} (${c.total.toFixed(1)} sq ft total)`; }
     document.getElementById('share-summary-text').textContent = summary;
     document.getElementById('done-modal').classList.add('open');
   }
