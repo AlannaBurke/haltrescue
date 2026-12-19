@@ -1,0 +1,44 @@
+.wrap {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.intro {
+  max-width: 760px;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.frameWrap {
+  margin: 1.5rem auto 0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: min(86vh, 920px);
+  min-height: 620px;
+  border: none;
+}
+
+.notes {
+  max-width: 760px;
+  margin: 2.25rem auto 0;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .wrap {
+    padding: 1.25rem 0.75rem 2.5rem;
+  }
+
+  .frame {
+    height: 84vh;
+    min-height: 560px;
+  }
+}

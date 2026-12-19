@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D C&amp;C Cage Builder | Helping All Little Things</title>
+<meta name="description" content="Design a C&C guinea pig cage in 3D: pick a size, add a loft, ramp, stand or lid, and see the floor space and materials you need.">
+<style>
+  :root {
+    --accent: #0f8a93;
+    --accent-dark: #0b6b72;
+    --ink: #22303a;
+    --muted: #5d6d78;
+    --bg: #f7f4ee;
+    --card: #ffffff;
+    --line: #e3ddd2;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    display: flex;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  #stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+  }
+  #stage canvas { display: block; }
+  #hint {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    background: rgba(255,255,255,0.85);
+    color: var(--muted);
+    font-size: 12.5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  #loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 15px;
+    text-align: center;
+    padding: 20px;
+  }
+  #panel {
+    flex: 0 0 332px;
+    background: var(--card);
+    border-left: 1px solid var(--line);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px 18px 26px;
+  }
+  #panel h1 { font-size: 19px; margin: 0 0 4px; }
+  #panel .sub { color: var(--muted); font-size: 13.5px; margin: 0 0 16px; line-height: 1.45; }
+  .group { margin-bottom: 18px; }
+  .group > .label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+  .presets button {
+    flex: 1 1 0;
+    padding: 9px 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .presets button.active { border-color: var(--accent); background: #e6f4f5; color: var(--accent-dark); }
+  .stepper-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+  }
+  .stepper-row .name { font-size: 14.5px; }
+  .stepper-row .name small { display: block; color: var(--muted); font-size: 12px; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper button {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--accent-dark);
+  }
+  .stepper button:disabled { opacity: 0.35; cursor: default; }
+  .stepper .val { font-weight: 700; font-size: 16px; min-width: 20px; text-align: center; }
+  .seg { display: flex; gap: 8px; }
+  .seg button {
+    flex: 1 1 0;
+    padding: 8px 4px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .seg button.active { border-color: var(--accent); background: #e6f4f5; color: var(--accent-dark); }
+  .seg button:disabled { opacity: 0.4; cursor: default; }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    font-size: 14.5px;
+  }
+  .switch { position: relative; width: 46px; height: 27px; flex: 0 0 auto; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch .track {
+    position: absolute; inset: 0;
+    background: #cfd8dc;
+    border-radius: 999px;
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+  .switch .track::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 21px; height: 21px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    transition: transform 0.15s;
+  }
+  .switch input:checked + .track { background: var(--accent); }
+  .switch input:checked + .track::after { transform: translateX(19px); }
+  .swatches { display: flex; gap: 9px; flex-wrap: wrap; }
+  .swatches button {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    cursor: pointer;
+    padding: 0;
+  }
+  .swatches button.active { border-color: var(--accent); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
+  #readout {
+    background: #f2f7f7;
+    border: 1px solid #d7e8e9;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  #readout .big { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+  #readout .guide { color: var(--accent-dark); font-weight: 600; margin-bottom: 10px; }
+  #readout .guide.warn { color: #b3541e; }
+  #readout ul { margin: 6px 0 0; padding-left: 18px; }
+  #readout li { margin: 2px 0; }
+  #readout .note { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
+  @media (max-width: 900px) {
+    body { flex-direction: column; }
+    #stage {
+      flex: 0 0 46%;
+      margin: 12px 14px 0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 14px rgba(34,48,58,0.10);
+      background: var(--bg);
+    }
+    #panel {
+      flex: 1 1 auto;
+      border-left: none;
+      border-top: 1px solid var(--line);
+      margin-top: 12px;
+      padding-top: 14px;
+    }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="stage">
+    <div id="loading">Loading the 3D cage builder…</div>
+    <div id="hint">Drag to rotate · Pinch or scroll to zoom</div>
+  </div>
+
+  <div id="panel">
+    <h1>3D C&amp;C Cage Builder</h1>
+    <p class="sub">C&amp;C cages are wire storage grids (14&quot; each) with a coroplast base. Pick a size, add a loft or stand, and see what you need to build it.</p>
+
+    <div class="group">
+      <div class="label">Popular sizes</div>
+      <div class="presets" id="presets">
+        <button data-l="3" data-w="2">2×3</button>
+        <button data-l="4" data-w="2">2×4</button>
+        <button data-l="5" data-w="2">2×5</button>
+        <button data-l="6" data-w="2">2×6</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">Base size (in grids)</div>
+      <div class="stepper-row">
+        <div class="name">Length<small>grids long</small></div>
+        <div class="stepper">
+          <button id="lenMinus" aria-label="Shorter">−</button>
+          <span class="val" id="lenVal">4</span>
+          <button id="lenPlus" aria-label="Longer">+</button>
+        </div>
+      </div>
+      <div class="stepper-row">
+        <div class="name">Width<small>grids wide</small></div>
+        <div class="stepper">
+          <button id="widMinus" aria-label="Narrower">−</button>
+          <span class="val" id="widVal">2</span>
+          <button id="widPlus" aria-label="Wider">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">Loft (upper level)</div>
+      <div class="seg" id="loftSeg">
+        <button data-loft="0">None</button>
+        <button data-loft="1">1 grid deep</button>
+        <button data-loft="2">2 grids deep</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="toggle-row"><span>Stand with storage</span>
+        <label class="switch"><input type="checkbox" id="standToggle"><span class="track"></span></label>
+      </div>
+      <div class="toggle-row"><span>Lid</span>
+        <label class="switch"><input type="checkbox" id="lidToggle"><span class="track"></span></label>
+      </div>
+      <div class="toggle-row"><span>Show guinea pigs</span>
+        <label class="switch"><input type="checkbox" id="pigToggle" checked><span class="track"></span></label>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">Grid color</div>
+      <div class="swatches" id="gridSwatches"></div>
+    </div>
+
+    <div class="group">
+      <div class="label">Coroplast color</div>
+      <div class="swatches" id="coroSwatches"></div>
+    </div>
+
+    <div id="readout"></div>
+  </div>
+
+<script>
+  // If the 3D library cannot load, say so instead of spinning forever.
+  setTimeout(function () {
+    var el = document.getElementById('loading');
+    if (el && !window.__cageBuilderReady) {
+      el.textContent = 'The 3D builder could not load. Check your connection and refresh the page.';
+    }
+  }, 9000);
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const G = 14; // one grid, inches
+const state = {
+  length: 4,
+  width: 2,
+  loft: 0,
+  stand: false,
+  lid: false,
+  pigs: true,
+  gridColor: '#2b2b2e',
+  coroColor: '#f2f2f2',
+};
+
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#f7f4ee');
+scene.fog = new THREE.Fog('#f7f4ee', 260, 520);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 1000);
+camera.position.set(72, 58, 86);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.minDistance = 34;
+controls.maxDistance = 260;
+controls.maxPolarAngle = Math.PI * 0.495;
+
+scene.add(new THREE.HemisphereLight('#ffffff', '#d8cfc0', 0.95));
+const sun = new THREE.DirectionalLight('#ffffff', 1.9);
+sun.position.set(70, 110, 45);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -95; sun.shadow.camera.right = 95;
+sun.shadow.camera.top = 95; sun.shadow.camera.bottom = -95;
+sun.shadow.camera.far = 320;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(240, 48),
+  new THREE.MeshStandardMaterial({ color: '#eae3d3', roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// One 14" wire grid panel, shared by every panel mesh.
+function makePanelGeometry() {
+  const parts = [];
+  const frame = 0.24, bar = 0.15;
+  const add = (w, h, d, x, y, z) => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    g.translate(x, y, z);
+    parts.push(g);
+  };
+  add(G, frame, frame, 0, G / 2 - frame / 2, 0);
+  add(G, frame, frame, 0, -G / 2 + frame / 2, 0);
+  add(frame, G, frame, -G / 2 + frame / 2, 0, 0);
+  add(frame, G, frame, G / 2 - frame / 2, 0, 0);
+  for (let i = 1; i < 9; i++) {
+    const p = -G / 2 + (G / 9) * i;
+    add(bar, G - frame, bar, p, 0, 0);
+    add(G - frame, bar, bar, 0, p, 0);
+  }
+  return mergeGeometries(parts);
+}
+const panelGeo = makePanelGeometry();
+const connectorGeo = new THREE.SphereGeometry(0.62, 14, 12);
+const gridMat = new THREE.MeshStandardMaterial({ color: state.gridColor, metalness: 0.55, roughness: 0.42 });
+const coroMat = new THREE.MeshStandardMaterial({ color: state.coroColor, roughness: 0.75 });
+
+let cageGroup = null;
+let stats = { panels: 0, connectors: 0 };
+
+function buildCage() {
+  if (cageGroup) {
+    scene.remove(cageGroup);
+    cageGroup.traverse((o) => {
+      if (o.geometry && o.geometry !== panelGeo && o.geometry !== connectorGeo) o.geometry.dispose();
+    });
+  }
+  const group = new THREE.Group();
+  const L = state.length, W = state.width;
+  const loft = Math.min(state.loft, Math.max(0, L - 2));
+  const x0 = -L * G / 2, x1 = L * G / 2;
+  const z0 = -W * G / 2, z1 = W * G / 2;
+  const levelY = state.stand ? G : 0;
+  let panels = 0;
+  const connectorPts = new Set();
+
+  function panel(x, y, z, rotY = 0, rotX = 0) {
+    const m = new THREE.Mesh(panelGeo, gridMat);
+    m.position.set(x, y, z);
+    m.rotation.set(rotX, rotY, 0);
+    m.castShadow = true;
+    group.add(m);
+    panels++;
+    return m;
+  }
+  function connectorsAround(yBottom, yTop, xa, xb, za, zb) {
+    for (let x = xa; x <= xb + 0.01; x += G) {
+      connectorPts.add([x, yBottom, za]); connectorPts.add([x, yTop, za]);
+      connectorPts.add([x, yBottom, zb]); connectorPts.add([x, yTop, zb]);
+    }
+    for (let z = za + G; z < zb - 0.01; z += G) {
+      connectorPts.add([xa, yBottom, z]); connectorPts.add([xa, yTop, z]);
+      connectorPts.add([xb, yBottom, z]); connectorPts.add([xb, yTop, z]);
+    }
+  }
+  function tray(cx, cz, lenIn, widIn, bottomY) {
+    const wallH = 6, t = 0.32;
+    const mk = (w, h, d, x, y, z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), coroMat);
+      m.position.set(x, y, z);
+      m.castShadow = true; m.receiveShadow = true;
+      group.add(m);
+    };
+    mk(lenIn, t, widIn, cx, bottomY + t / 2, cz);
+    mk(lenIn, wallH, t, cx, bottomY + wallH / 2, cz - widIn / 2 + t / 2);
+    mk(lenIn, wallH, t, cx, bottomY + wallH / 2, cz + widIn / 2 - t / 2);
+    mk(t, wallH, widIn, cx - lenIn / 2 + t / 2, bottomY + wallH / 2, cz);
+    mk(t, wallH, widIn, cx + lenIn / 2 - t / 2, bottomY + wallH / 2, cz);
+    return bottomY + t; // floor top
+  }
+  function perimeter(yCenter, xa, xb, za, zb) {
+    for (let x = xa + G / 2; x < xb - 0.01; x += G) {
+      panel(x, yCenter, za);
+      panel(x, yCenter, zb);
+    }
+    for (let z = za + G / 2; z < zb - 0.01; z += G) {
+      panel(xa, yCenter, z, Math.PI / 2);
+      panel(xb, yCenter, z, Math.PI / 2);
+    }
+  }
+
+  // Stand: a grid-high base with a grid floor, storage underneath.
+  if (state.stand) {
+    perimeter(G / 2, x0, x1, z0, z1);
+    for (let i = 0; i < L; i++)
+      for (let j = 0; j < W; j++)
+        panel(x0 + G / 2 + i * G, G - 0.12, z0 + G / 2 + j * G, 0, Math.PI / 2);
+    connectorsAround(0.5, G - 0.5, x0, x1, z0, z1);
+  }
+
+  // Base tray and walls.
+  const floorY = tray(0, 0, L * G - 1.2, W * G - 1.2, levelY);
+  perimeter(levelY + G / 2, x0, x1, z0, z1);
+  connectorsAround(levelY + 0.5, levelY + G - 0.5, x0, x1, z0, z1);
+
+  // Loft at the left end, ramp down the back wall.
+  let rampEndX = x0;
+  if (loft > 0) {
+    const loftX1 = x0 + loft * G;
+    const loftFloorY = levelY + G;
+    for (let i = 0; i < loft; i++)
+      for (let j = 0; j < W; j++)
+        panel(x0 + G / 2 + i * G, loftFloorY - 0.12, z0 + G / 2 + j * G, 0, Math.PI / 2);
+    tray(x0 + loft * G / 2, 0, loft * G - 1.2, W * G - 1.2, loftFloorY);
+    // Loft walls: end, both sides, and a railing across the inner edge
+    // with the back cell left open for the ramp.
+    for (let j = 0; j < W; j++) panel(x0, loftFloorY + G / 2, z0 + G / 2 + j * G, Math.PI / 2);
+    for (let i = 0; i < loft; i++) {
+      panel(x0 + G / 2 + i * G, loftFloorY + G / 2, z0);
+      panel(x0 + G / 2 + i * G, loftFloorY + G / 2, z1);
+    }
+    for (let j = 1; j < W; j++) panel(loftX1, loftFloorY + G / 2, z0 + G / 2 + j * G, Math.PI / 2);
+    connectorsAround(loftFloorY + 0.5, loftFloorY + G - 0.5, x0, loftX1, z0, z1);
+
+    // Ramp: coroplast slope with side walls, two grids of run.
+    const run = 2 * G;
+    rampEndX = loftX1 + run;
+    const slopeLen = Math.hypot(run, G);
+    const angle = Math.atan2(G, run);
+    const ramp = new THREE.Group();
+    const rampFloor = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 0.32, G - 2.4), coroMat);
+    rampFloor.castShadow = true; rampFloor.receiveShadow = true;
+    ramp.add(rampFloor);
+    for (const side of [-1, 1]) {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 3.6, 0.32), coroMat);
+      wall.position.set(0, 1.8, side * (G - 2.4) / 2);
+      wall.castShadow = true;
+      ramp.add(wall);
+    }
+    ramp.position.set(loftX1 + run / 2, (loftFloorY + floorY) / 2 + 0.2, z0 + G / 2);
+    ramp.rotation.z = -angle;
+    group.add(ramp);
+  }
+
+  // Lid: flat grids over the base, stepping up over the loft.
+  if (state.lid) {
+    for (let i = loft; i < L; i++)
+      for (let j = 0; j < W; j++)
+        panel(x0 + G / 2 + i * G, levelY + G + 0.12, z0 + G / 2 + j * G, 0, Math.PI / 2);
+    if (loft > 0)
+      for (let i = 0; i < loft; i++)
+        for (let j = 0; j < W; j++)
+          panel(x0 + G / 2 + i * G, levelY + 2 * G + 0.12, z0 + G / 2 + j * G, 0, Math.PI / 2);
+  }
+
+  // Connectors at every grid joint (deduplicated).
+  const seen = new Set();
+  for (const [x, y, z] of connectorPts) {
+    const key = `${x.toFixed(1)},${y.toFixed(1)},${z.toFixed(1)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const m = new THREE.Mesh(connectorGeo, gridMat);
+    m.position.set(x, y, z);
+    group.add(m);
+  }
+  stats = { panels, connectors: seen.size, loft, floorY, levelY, rampEndX };
+
+  addAccessories(group, { L, W, x0, x1, z0, z1, floorY, loft, rampEndX });
+  if (state.pigs) addPigs(group, { L, W, x0, x1, z0, z1, floorY, loft, rampEndX });
+
+  cageGroup = group;
+  scene.add(group);
+}
+
+function addAccessories(group, d) {
+  // Hidey house at the far front corner.
+  const hidey = new THREE.Group();
+  const houseMat = new THREE.MeshStandardMaterial({ color: '#b98a5e', roughness: 0.9 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(13, 7.5, 10), houseMat);
+  body.position.y = 3.75;
+  body.castShadow = true; body.receiveShadow = true;
+  hidey.add(body);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(14, 0.7, 11), houseMat);
+  roof.position.y = 7.85;
+  roof.castShadow = true;
+  hidey.add(roof);
+  const door = new THREE.Mesh(
+    new THREE.CircleGeometry(2.6, 24, 0, Math.PI),
+    new THREE.MeshStandardMaterial({ color: '#3a2c20', roughness: 1 })
+  );
+  door.position.set(0, 0.05, 5.02);
+  hidey.add(door);
+  hidey.position.set(d.x1 - 8.5, d.floorY, d.z1 - 6.5);
+  hidey.rotation.y = Math.PI;
+  group.add(hidey);
+
+  // Food bowl.
+  const bowl = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.1, 2.3, 1.7, 24),
+    new THREE.MeshStandardMaterial({ color: '#0f8a93', roughness: 0.5 })
+  );
+  bowl.position.set(d.x1 - 6, d.floorY + 0.85, d.z0 + 5.5);
+  bowl.castShadow = true;
+  group.add(bowl);
+
+  // Hay pile in the back corner of the open floor.
+  const hay = new THREE.Mesh(
+    new THREE.SphereGeometry(4.6, 18, 12),
+    new THREE.MeshStandardMaterial({ color: '#d9b96a', roughness: 1 })
+  );
+  hay.scale.set(1, 0.45, 1);
+  const hayX = Math.max(d.rampEndX + 6, d.x0 + 7);
+  hay.position.set(Math.min(hayX, d.x1 - 16), d.floorY + 1.4, d.z0 + 6);
+  hay.castShadow = true;
+  group.add(hay);
+}
+
+const pigPalettes = [
+  { body: '#f3ead9', head: '#8a5a3b' },
+  { body: '#3c3c40', head: '#f3ead9' },
+  { body: '#c98d5e', head: '#ffffff' },
+  { body: '#ffffff', head: '#d9a05b' },
+];
+function makePig(palette) {
+  const pig = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: palette.body, roughness: 0.95 });
+  const headMat = new THREE.MeshStandardMaterial({ color: palette.head, roughness: 0.95 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(2.5, 4.6, 6, 16), bodyMat);
+  body.rotation.z = Math.PI / 2;
+  body.scale.set(1, 0.88, 1);
+  body.position.y = 2.3;
+  body.castShadow = true;
+  pig.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(2.25, 20, 16), headMat);
+  head.position.set(4.1, 2.5, 0);
+  head.castShadow = true;
+  pig.add(head);
+  for (const side of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 10), headMat);
+    ear.scale.set(0.45, 1, 0.8);
+    ear.position.set(3.3, 4.35, side * 1.55);
+    ear.rotation.x = side * 0.5;
+    pig.add(ear);
+    const eye = new THREE.Mesh(
+      new THREE.SphereGeometry(0.3, 10, 8),
+      new THREE.MeshStandardMaterial({ color: '#1c1c1e', roughness: 0.35 })
+    );
+    eye.position.set(5.35, 3.15, side * 1.65);
+    pig.add(eye);
+  }
+  const nose = new THREE.Mesh(
+    new THREE.SphereGeometry(0.62, 12, 10),
+    new THREE.MeshStandardMaterial({ color: '#e8a0a8', roughness: 0.7 })
+  );
+  nose.position.set(6.25, 2.15, 0);
+  pig.add(nose);
+  return pig;
+}
+function addPigs(group, d) {
+  const count = Math.max(1, recommendedPigs());
+  const openStart = d.loft > 0 ? d.rampEndX - 4 : d.x0 + 9;
+  const spots = [
+    { fx: 0.25, fz: 0.68, rot: -0.6 },
+    { fx: 0.62, fz: 0.3, rot: 2.4 },
+    { fx: 0.45, fz: 0.78, rot: 0.9 },
+    { fx: 0.8, fz: 0.62, rot: -2.2 },
+  ];
+  for (let i = 0; i < count; i++) {
+    const s = spots[i];
+    const pig = makePig(pigPalettes[i % pigPalettes.length]);
+    const px = openStart + (d.x1 - 9 - openStart) * s.fx;
+    const pz = d.z0 + (d.z1 - d.z0) * s.fz;
+    pig.position.set(px, d.floorY, THREE.MathUtils.clamp(pz, d.z0 + 4.5, d.z1 - 4.5));
+    pig.rotation.y = s.rot;
+    group.add(pig);
+  }
+}
+
+function floorSqFt() {
+  return ((state.length * G - 1) * (state.width * G - 1)) / 144;
+}
+function recommendedPigs() {
+  const sq = floorSqFt();
+  if (sq >= 15) return 4;
+  if (sq >= 12.5) return 3;
+  if (sq >= 10) return 2;
+  if (sq >= 7.5) return 1;
+  return 0;
+}
+
+function frameCage(keepDirection) {
+  const L = state.length, W = state.width;
+  const levelY = state.stand ? G : 0;
+  const target = new THREE.Vector3(0, levelY + G * 0.55, 0);
+  const span = Math.max(L, W) * G;
+  const dist = span * 1.5 + 34;
+  let dir;
+  if (keepDirection) {
+    dir = camera.position.clone().sub(controls.target).normalize();
+  } else {
+    dir = new THREE.Vector3(0.72, 0.55, 0.86).normalize();
+  }
+  controls.target.copy(target);
+  camera.position.copy(target).addScaledVector(dir, dist);
+  controls.update();
+}
+
+// ---------- Readout ----------
+const readout = document.getElementById('readout');
+function updateReadout() {
+  const L = state.length, W = state.width;
+  const sq = floorSqFt();
+  const pigs = recommendedPigs();
+  const lenIn = L * G, widIn = W * G;
+  let guide, warn = false;
+  if (pigs === 0) {
+    guide = 'Too small for even one guinea pig. The minimum is 7.5 sq ft (a 2×3).';
+    warn = true;
+  } else if (pigs === 1) {
+    guide = 'Comfortable for 1 guinea pig. A 2×4 is the sweet spot for a pair, and guinea pigs do best with a friend.';
+  } else {
+    guide = `Comfortable for ${pigs} guinea pigs.`;
+  }
+  const baseSheet = `${lenIn + 11}″ × ${widIn + 11}″`;
+  let materials = `
+    <li><strong>${stats.panels} grid panels</strong> (14″ wire storage grids, openings no bigger than 1.5″)</li>
+    <li><strong>About ${stats.connectors} connectors</strong>, or a bag of zip ties</li>
+    <li><strong>Coroplast:</strong> one piece about ${baseSheet} for the base`;
+  if (stats.loft > 0) {
+    materials += `, plus about ${stats.loft * G + 11}″ × ${widIn + 11}″ for the loft and ramp`;
+  }
+  materials += `</li>`;
+  readout.innerHTML = `
+    <div class="big">${W}×${L} grids · ${widIn}″ × ${lenIn}″</div>
+    <div>About <strong>${sq.toFixed(1)} sq ft</strong> of floor space</div>
+    <div class="guide${warn ? ' warn' : ''}">${guide}</div>
+    <div><strong>What you need</strong></div>
+    <ul>${materials}</ul>
+    <div class="note">A standard 4×8 ft coroplast sheet covers most builds. Loft space is a bonus on top; the base floor is what counts toward the minimum. Bigger is always better.</div>`;
+}
+
+// ---------- Controls wiring ----------
+function refresh(reframe) {
+  // Loft needs room for the ramp: at least 2 open grids.
+  const maxLoft = Math.max(0, state.length - 2);
+  if (state.loft > maxLoft) state.loft = maxLoft;
+  document.getElementById('lenVal').textContent = state.length;
+  document.getElementById('widVal').textContent = state.width;
+  document.getElementById('lenMinus').disabled = state.length <= 2;
+  document.getElementById('lenPlus').disabled = state.length >= 7;
+  document.getElementById('widMinus').disabled = state.width <= 2;
+  document.getElementById('widPlus').disabled = state.width >= 3;
+  document.querySelectorAll('#presets button').forEach((b) => {
+    b.classList.toggle('active', +b.dataset.l === state.length && +b.dataset.w === state.width);
+  });
+  document.querySelectorAll('#loftSeg button').forEach((b) => {
+    b.classList.toggle('active', +b.dataset.loft === state.loft);
+    b.disabled = +b.dataset.loft > maxLoft;
+  });
+  gridMat.color.set(state.gridColor);
+  coroMat.color.set(state.coroColor);
+  buildCage();
+  updateReadout();
+  if (reframe) frameCage(true);
+}
+
+document.querySelectorAll('#presets button').forEach((b) => {
+  b.addEventListener('click', () => {
+    state.length = +b.dataset.l;
+    state.width = +b.dataset.w;
+    refresh(true);
+  });
+});
+document.getElementById('lenMinus').addEventListener('click', () => { state.length--; refresh(true); });
+document.getElementById('lenPlus').addEventListener('click', () => { state.length++; refresh(true); });
+document.getElementById('widMinus').addEventListener('click', () => { state.width--; refresh(true); });
+document.getElementById('widPlus').addEventListener('click', () => { state.width++; refresh(true); });
+document.querySelectorAll('#loftSeg button').forEach((b) => {
+  b.addEventListener('click', () => { state.loft = +b.dataset.loft; refresh(false); });
+});
+document.getElementById('standToggle').addEventListener('change', (e) => { state.stand = e.target.checked; refresh(true); });
+document.getElementById('lidToggle').addEventListener('change', (e) => { state.lid = e.target.checked; refresh(false); });
+document.getElementById('pigToggle').addEventListener('change', (e) => { state.pigs = e.target.checked; refresh(false); });
+
+function swatchRow(elId, colors, key) {
+  const el = document.getElementById(elId);
+  colors.forEach((c) => {
+    const b = document.createElement('button');
+    b.style.background = c.value;
+    b.title = c.name;
+    b.setAttribute('aria-label', c.name);
+    b.classList.toggle('active', state[key] === c.value);
+    b.addEventListener('click', () => {
+      state[key] = c.value;
+      el.querySelectorAll('button').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      refresh(false);
+    });
+    el.appendChild(b);
+  });
+}
+swatchRow('gridSwatches', [
+  { name: 'Black grids', value: '#2b2b2e' },
+  { name: 'White grids', value: '#f4f4f4' },
+  { name: 'Grey grids', value: '#8d949c' },
+], 'gridColor');
+swatchRow('coroSwatches', [
+  { name: 'White coroplast', value: '#f2f2f2' },
+  { name: 'Light grey coroplast', value: '#c9ced4' },
+  { name: 'Blue coroplast', value: '#5b8fd6' },
+  { name: 'Pink coroplast', value: '#efa8c8' },
+  { name: 'Mint coroplast', value: '#9fd8c0' },
+  { name: 'Black coroplast', value: '#33373c' },
+], 'coroColor');
+
+// ---------- Resize + render loop ----------
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (w === 0 || h === 0) return;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+refresh(false);
+frameCage(false);
+document.getElementById('loading').remove();
+window.__cageBuilderReady = true;
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

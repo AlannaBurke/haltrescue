@@ -32,6 +32,8 @@ C&C (Cubes and Coroplast) cages are widely recommended by guinea pig rescues and
 *   **Advantages:** C&C cages are customizable, easy to clean, provide excellent ventilation, and are often more affordable and spacious than traditional pet store cages.
 *   **Safety:** The grid openings should be small enough (no more than 1.5 inches) to prevent a guinea pig from getting its head stuck. Do not use grids with wire shelving, as their feet can get trapped.
 
+Want to plan your layout before you buy anything? Try our [3D C&C Cage Builder](/cage-builder): pick a size, add a loft, stand, or lid, and see the floor space and materials you need.
+
 ## Essential Habitat Components
 
 Every guinea pig habitat should include these key elements:
