@@ -248,7 +248,8 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.2l4.2-2.6A1 1 0 0 1 21.7 7.4v9.2a1 1 0 0 1-1.5.8L16 14.8V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
         Camera
       </button>
-      <button id="move-btn" onclick="toggleMoveMode()" title="Slide the view along the cage">Move</button>
+      <button id="move-btn" onclick="toggleMoveMode()" title="Slide the view along the cage"
+        style="border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:0 12px;font-weight:700;">Move</button>
       <button onclick="toggleCameraPill()" title="Hide view controls" aria-label="Hide view controls" style="width:34px;">›</button>
     </div>
     <button id="camera-pill-show" onclick="toggleCameraPill()" title="Show view controls" aria-label="Show view controls"
@@ -1233,8 +1234,8 @@
     controls.touches.ONE = moveMode ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
     controls.mouseButtons.LEFT = moveMode ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
     const btn = document.getElementById('move-btn');
-    btn.style.background = moveMode ? 'var(--accent)' : '';
-    btn.style.color = moveMode ? 'var(--accent-text)' : '';
+    btn.style.background = moveMode ? 'var(--accent)' : 'transparent';
+    btn.style.color = moveMode ? 'var(--accent-text)' : 'var(--accent)';
     btn.textContent = moveMode ? 'Moving' : 'Move';
   }
   function toggleCameraPill(){
@@ -1673,7 +1674,7 @@
   // Tutorial
   const tutorialSteps = [
     { key:'orbit', title:'Step 1 · Look Around Your 3D Cage',
-      text:'Click and drag anywhere directly on the 3D cage to spin around it (or scroll to zoom in).',
+      text:'Drag on the cage to spin around it. Pinch or scroll to zoom. To slide along the cage, drag with two fingers together (or right-click drag on desktop, or tap Move).',
       checkTitle:'Interactive 3D Cage Viewport', checkText:'Drag on the 3D cage to rotate your view' },
     { key:'wall', title:'Step 2 · Place a Grid Wall',
       text:'Pick Wire Grid in Structure, then click an edge of the floor to place a wall panel.',
