@@ -765,37 +765,114 @@
         g.add(ramp);
       } else if (['bowl','bottle','igloo','bed','hay'].includes(item.type)){
         let mesh;
+        const M = (color, rough=0.7, extra={}) =>
+          new THREE.MeshStandardMaterial({ color, roughness:rough, ...extra });
         if (item.type==='igloo'){
-          mesh = new THREE.Mesh(new THREE.SphereGeometry(0.3,18,12,0,Math.PI*2,0,Math.PI/2),
-            new THREE.MeshStandardMaterial({ color:0x8b5cf6, roughness:0.7 }));
-          mesh.position.set(item.x+0.5, item.y+0.07, item.z+0.5);
-        } else if (item.type==='bed'){
-          mesh = new THREE.Mesh(new THREE.TorusGeometry(0.24,0.1,10,22),
-            new THREE.MeshStandardMaterial({ color:0xec6aa5, roughness:0.9 }));
-          mesh.rotation.x = Math.PI/2;
-          mesh.position.set(item.x+0.5, item.y+0.12, item.z+0.5);
-        } else if (item.type==='hay'){
+          // Dome hideout with an arched entrance tunnel facing front.
           mesh = new THREE.Group();
-          const box = new THREE.Mesh(new THREE.BoxGeometry(0.62,0.3,0.42),
-            new THREE.MeshStandardMaterial({ color:0xd97706, roughness:0.8 }));
-          box.position.y = 0.15; mesh.add(box);
-          const hayTop = new THREE.Mesh(new THREE.BoxGeometry(0.56,0.12,0.36),
-            new THREE.MeshStandardMaterial({ color:0x84cc16, roughness:1 }));
-          hayTop.position.y = 0.34; mesh.add(hayTop);
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.32,24,16,0,Math.PI*2,0,Math.PI/2), M(0xb794e6,0.55));
+          dome.scale.y = 0.92; mesh.add(dome);
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.33,0.05,24), M(0xa37fd6,0.6));
+          base.position.y = 0.025; mesh.add(base);
+          const tunnel = new THREE.Mesh(new THREE.CylinderGeometry(0.145,0.145,0.2,18,1,true,0,Math.PI), M(0xb794e6,0.55,{side:THREE.DoubleSide}));
+          tunnel.rotation.z = Math.PI/2; tunnel.rotation.y = Math.PI/2;
+          tunnel.position.set(0,0.02,0.34); mesh.add(tunnel);
+          const opening = new THREE.Mesh(new THREE.CircleGeometry(0.14,18,0,Math.PI), M(0x241b33,1));
+          opening.position.set(0,0.02,0.435); mesh.add(opening);
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(0.145,0.018,8,20,Math.PI), M(0x9b74d4,0.55));
+          rim.position.set(0,0.02,0.435); mesh.add(rim);
+          mesh.position.set(item.x+0.5, item.y+0.07, item.z+0.44);
+        } else if (item.type==='bed'){
+          // Fleece cuddle cup: tapered outer wall, bolster rim, soft cushion.
+          mesh = new THREE.Group();
+          const wall = new THREE.Mesh(new THREE.CylinderGeometry(0.31,0.25,0.2,24,1,true), M(0x5ec8b4,0.95,{side:THREE.DoubleSide}));
+          wall.position.y = 0.1; mesh.add(wall);
+          const bottom = new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.25,0.05,24), M(0x4db3a0,0.95));
+          bottom.position.y = 0.025; mesh.add(bottom);
+          const bolster = new THREE.Mesh(new THREE.TorusGeometry(0.285,0.055,12,28), M(0x8fe3d2,0.95));
+          bolster.rotation.x = Math.PI/2; bolster.position.y = 0.2; mesh.add(bolster);
+          const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.26,0.06,24), M(0xfdf3e3,1));
+          cushion.position.y = 0.1; mesh.add(cushion);
+          const pillow = new THREE.Mesh(new THREE.SphereGeometry(0.13,16,12), M(0xf6c6d9,1));
+          pillow.scale.set(1.25,0.45,0.9); pillow.position.set(-0.07,0.15,-0.05); mesh.add(pillow);
+          mesh.position.set(item.x+0.5, item.y+0.07, item.z+0.5);
+        } else if (item.type==='hay'){
+          // Wooden slatted hay feeder overflowing with hay strands.
+          mesh = new THREE.Group();
+          const wood = M(0xb07a45,0.85), woodDark = M(0x96653a,0.85);
+          const back = new THREE.Mesh(new THREE.BoxGeometry(0.64,0.42,0.035), wood);
+          back.position.set(0,0.21,-0.19); mesh.add(back);
+          [-0.3,0.3].forEach(x=>{
+            const side = new THREE.Mesh(new THREE.BoxGeometry(0.035,0.42,0.4), woodDark);
+            side.position.set(x,0.21,0); mesh.add(side);
+          });
+          const bottomB = new THREE.Mesh(new THREE.BoxGeometry(0.64,0.035,0.4), woodDark);
+          bottomB.position.y = 0.02; mesh.add(bottomB);
+          for (let i=0;i<6;i++){
+            const slat = new THREE.Mesh(new THREE.BoxGeometry(0.055,0.4,0.03), wood);
+            slat.position.set(-0.26+i*0.104, 0.21, 0.19); mesh.add(slat);
+          }
+          [0.06,0.38].forEach(y=>{
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.64,0.05,0.03), woodDark);
+            rail.position.set(0,y,0.2); mesh.add(rail);
+          });
+          const mound = new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12), M(0xa8c256,1));
+          mound.scale.set(1.05,0.42,0.62); mound.position.y = 0.4; mesh.add(mound);
+          const strandCols = [0x9db84e,0xc4d06a,0x8aa843,0xd9c26a];
+          for (let i=0;i<26;i++){
+            const len = 0.16+((i*37)%10)/38;
+            const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,len,4), M(strandCols[i%4],1));
+            strand.position.set(-0.26+((i*53)%52)/100, 0.46, -0.12+((i*29)%26)/100);
+            strand.rotation.set(((i*41)%40-20)/57, 0, ((i*67)%50-25)/57);
+            mesh.add(strand);
+          }
           mesh.position.set(item.x+0.5, item.y+0.07, item.z+0.5);
         } else if (item.type==='bottle'){
+          // Classic hanging water bottle: translucent body, water fill,
+          // red cap, angled steel spout with ball tip, wire hanger.
           mesh = new THREE.Group();
-          const bodyB = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.36,14),
-            new THREE.MeshStandardMaterial({ color:0x7cc4ea, transparent:true, opacity:0.75, roughness:0.2 }));
-          bodyB.position.y = 0.18; mesh.add(bodyB);
-          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.09,10),
-            new THREE.MeshStandardMaterial({ color:0x2563eb, roughness:0.5 }));
-          cap.position.y = -0.03; mesh.add(cap);
-          mesh.position.set(item.x+0.5, item.y+0.42, item.z+0.13);
+          const pts = [];
+          [[0.001,0],[0.075,0],[0.095,0.03],[0.1,0.1],[0.1,0.34],[0.085,0.42],[0.05,0.46],[0.045,0.48]]
+            .forEach(p=>pts.push(new THREE.Vector2(p[0],p[1])));
+          const bodyB = new THREE.Mesh(new THREE.LatheGeometry(pts,22),
+            M(0xbfe3f5,0.15,{transparent:true,opacity:0.55}));
+          bodyB.position.y = 0.1; mesh.add(bodyB);
+          const water = new THREE.Mesh(new THREE.CylinderGeometry(0.088,0.088,0.3,18),
+            M(0x4aa3d8,0.1,{transparent:true,opacity:0.75}));
+          water.position.y = 0.27; mesh.add(water);
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.06,0.09,16), M(0xd93a3a,0.45));
+          cap.position.y = 0.065; mesh.add(cap);
+          const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.016,0.2,10),
+            M(0xc9ced6,0.25,{metalness:0.85}));
+          spout.position.set(0,-0.015,0.075); spout.rotation.x = Math.PI/3.2; mesh.add(spout);
+          const ball = new THREE.Mesh(new THREE.SphereGeometry(0.024,12,10),
+            M(0xe8ecf2,0.2,{metalness:0.9}));
+          ball.position.set(0,-0.085,0.155); mesh.add(ball);
+          const hanger = new THREE.Mesh(new THREE.TorusGeometry(0.105,0.008,6,24), M(0x8a8f98,0.4,{metalness:0.7}));
+          hanger.rotation.x = Math.PI/2; hanger.position.y = 0.42; mesh.add(hanger);
+          const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.008,0.16,6), M(0x8a8f98,0.4,{metalness:0.7}));
+          hook.position.set(0,0.5,-0.1); hook.rotation.x = Math.PI/2.6; mesh.add(hook);
+          mesh.position.set(item.x+0.5, item.y+0.3, item.z+0.14);
         } else {
-          mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.14,0.13,18),
-            new THREE.MeshStandardMaterial({ color:0xdc2626, roughness:0.5 }));
-          mesh.position.set(item.x+0.5, item.y+0.13, item.z+0.5);
+          // Heavy ceramic bowl with a heap of pellets.
+          mesh = new THREE.Group();
+          const pts = [];
+          [[0.001,0],[0.13,0],[0.15,0.02],[0.2,0.08],[0.225,0.14],[0.23,0.16],[0.21,0.165],[0.185,0.11],[0.15,0.07],[0.001,0.06]]
+            .forEach(p=>pts.push(new THREE.Vector2(p[0],p[1])));
+          const bowlMesh = new THREE.Mesh(new THREE.LatheGeometry(pts,26), M(0x1f8a9e,0.35,{side:THREE.DoubleSide}));
+          mesh.add(bowlMesh);
+          const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.218,0.012,8,30), M(0xfdf3e3,0.4));
+          stripe.rotation.x = Math.PI/2; stripe.position.y = 0.125; mesh.add(stripe);
+          const pelletHeap = new THREE.Mesh(new THREE.SphereGeometry(0.155,18,12), M(0x7a5c33,1));
+          pelletHeap.scale.y = 0.38; pelletHeap.position.y = 0.13; mesh.add(pelletHeap);
+          for (let i=0;i<14;i++){
+            const pellet = new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.016,0.055,6), M(i%3?0x8a6a3d:0x6d7c3a,1));
+            const a = i*2.4, r = 0.04+((i*31)%9)/100;
+            pellet.position.set(Math.cos(a)*r, 0.175+((i*17)%4)/100, Math.sin(a)*r);
+            pellet.rotation.set(Math.PI/2, 0, a);
+            mesh.add(pellet);
+          }
+          mesh.position.set(item.x+0.5, item.y+0.07, item.z+0.5);
         }
         mesh.traverse(o=>{ if (o.isMesh) o.castShadow = true; });
         g.add(mesh);
