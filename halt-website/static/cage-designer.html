@@ -1108,7 +1108,7 @@
     raycaster.setFromCamera(mouse, camera);
     const target = pickItemAtLevel(true);
     if (target){
-      if (target && !moveMode){
+      if (target){
         pressTimer = setTimeout(()=>{
           longPressed = true;
           movingItem = target;
@@ -1396,6 +1396,7 @@
     renderTabPanel();
   }
   function selectTool(tool){
+    if (moveMode) toggleMoveMode();
     activeTool = tool;
     document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active', b.dataset.tool===tool));
   }
