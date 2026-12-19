@@ -1012,15 +1012,20 @@
     const pt = new THREE.Vector3();
     return raycaster.ray.intersectPlane(floorPlane, pt) ? pt : null;
   }
-  function pickItemAtLevel(){
+  function pickItemAtLevel(preferPanels){
     const hits = raycaster.intersectObjects(buildGroup.children, true);
+    let first = null;
     for (const h of hits){
       let obj = h.object;
       while (obj.parent && !obj.userData.itemId) obj = obj.parent;
       const it = items.find(i=>i.id===obj.userData.itemId);
-      if (it && it.y === currentLevel) return it;
+      if (it && it.y === currentLevel){
+        if (!first) first = it;
+        if (preferPanels && ['wall','acrylic','door'].includes(it.type)) return it;
+        if (!preferPanels) return it;
+      }
     }
-    return null;
+    return first;
   }
   function snapToBuild(pt, gx, gz){
     const occupied = (x,z)=>items.some(i=>i.type==='coroplast' && i.x===x && i.y===currentLevel && i.z===z);
@@ -1101,7 +1106,7 @@
     longPressed = false;
     updateMouse(e, true);
     raycaster.setFromCamera(mouse, camera);
-    const target = pickItemAtLevel();
+    const target = pickItemAtLevel(true);
     if (target){
       if (target && !moveMode){
         pressTimer = setTimeout(()=>{
