@@ -106,6 +106,9 @@
   .keycap{flex-shrink:0;background:#2c323f;border:1px solid var(--border);border-radius:7px;padding:3px 9px;
     font-size:12px;font-weight:700;color:var(--muted);font-family:monospace;}
   .tool-card.active .keycap{background:rgba(255,255,255,.45);color:#33566b;border-color:transparent;}
+  .fill-mini{flex-shrink:0;font-size:11px;line-height:1.15;font-weight:700;color:var(--accent);
+    border:1px solid var(--border);border-radius:9px;padding:5px 8px;text-align:center;background:#262c38;}
+  .tool-card.active .fill-mini{color:#33566b;background:rgba(255,255,255,.45);border-color:transparent;}
   .bom-strip{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted);
     background:#1e222c;border:1px solid var(--border);border-radius:12px;padding:10px 14px;}
   .bom-strip strong{color:var(--text);}
@@ -304,16 +307,6 @@
         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5.2" cy="10.5" r="1.9"/><circle cx="9" cy="7.2" r="2.1"/><circle cx="14.8" cy="7.2" r="2.1"/><circle cx="18.6" cy="10.5" r="1.9"/></svg>
         Zones
       </button>
-    </div>
-
-    <div class="level-ctl">
-      <span class="lvl-name" id="lvl-name">Ground (Level<br>0)</span>
-      <button class="pill" onclick="fillLevel()">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>
-        <span id="fill-label">Fill L0</span>
-      </button>
-      <span style="color:var(--muted);font-size:14.5px;">Isolate level</span>
-      <label class="switch"><input type="checkbox" id="isolate-toggle" onchange="toggleIsolate()"><span class="track"></span></label>
     </div>
 
     <div id="tab-panels"></div>
@@ -1209,6 +1202,7 @@
       html += `<button class="tool-card ${activeTool===t.tool?'active':''}" data-tool="${t.tool}" onclick="selectTool('${t.tool}')">
         <span class="ic">${icons[t.icon]}</span>
         <span class="tt"><span class="tn">${t.name}</span><br><span class="ts">${t.sub}</span></span>
+        ${t.tool==='coroplast'?`<span class="fill-mini" onclick="event.stopPropagation();fillLevel()">fill<br>level</span>`:''}
         ${t.key?`<span class="keycap">Key ${t.key}</span>`:''}</button>`;
     });
     html += '</div>';
@@ -1315,9 +1309,8 @@
     document.getElementById('cam-lvl').textContent = 'L' + currentLevel;
     const ln=document.getElementById('level-num'); if(ln) ln.textContent = currentLevel;
     const ls=document.getElementById('level-slider'); if(ls) ls.value = currentLevel;
-    document.getElementById('fill-label').textContent = 'Fill L' + currentLevel;
-    document.getElementById('lvl-name').innerHTML =
-      (currentLevel===0 ? 'Ground (Level<br>0)' : 'Level<br>' + currentLevel);
+    const fl=document.getElementById('fill-label'); if(fl) fl.textContent = 'Fill L' + currentLevel;
+    const lv=document.getElementById('lvl-name'); if(lv) lv.innerHTML = (currentLevel===0?'Ground (Level<br>0)':'Level '+currentLevel);
     if (isolateLevel) renderAll();
   }
   function changeLevel(d){ setLevel(currentLevel + d); }
@@ -1339,7 +1332,7 @@
     show.style.display = hidden ? 'none' : 'block';
   }
   function toggleIsolate(){
-    isolateLevel = document.getElementById('isolate-toggle').checked;
+    const it=document.getElementById('isolate-toggle'); isolateLevel = it ? it.checked : false;
     renderAll();
   }
   function fillLevel(){
