@@ -20,7 +20,7 @@ If you see exercise wheels or balls marketed for guinea pigs, disregard them. No
 
 ## How Much Exercise Do Guinea Pigs Need?
 
-Guinea pigs should have access to **at least 3–4 hours of floor time per day** outside their enclosure, or be housed in a sufficiently large enclosure that allows them to run, explore, and popcorn freely.[^1] The minimum recommended cage size for two guinea pigs is 7.5 square feet (approximately 70 cm × 100 cm), though larger is always better.[^4] A cage that is too small is one of the most common causes of obesity and behavioral problems in pet guinea pigs.
+Guinea pigs should have access to **at least 3–4 hours of floor time per day** outside their enclosure, or be housed in a sufficiently large enclosure that allows them to run, explore, and popcorn freely.[^1] The minimum recommended cage size for two guinea pigs is 7.5 square feet (approximately 70 cm × 100 cm), though larger is always better.[^4] A cage that is too small is one of the most common causes of obesity and behavioral problems in pet guinea pigs. Not sure what size to build? Try our [3D C&C Cage Builder](/docs/guinea-pigs/care-and-husbandry/cage-builder) to plan a cage with room to run.
 
 ---
 

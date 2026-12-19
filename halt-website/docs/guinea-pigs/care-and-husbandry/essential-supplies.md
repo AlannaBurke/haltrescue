@@ -21,6 +21,7 @@ Your guinea pigs will spend a lot of time in their cage, so it needs to be a saf
 *   **The Cage:** The most important supply is a large cage. **Ignore the small, multi-level cages sold in most pet stores.** Guinea pigs need a large, flat running space.
     *   **Minimum Size:** 7.5 square feet for two guinea pigs (e.g., a 2x3 grid C&C cage). 10.5 square feet (a 2x4 grid C&C cage) is even better.
     *   **Recommended Type:** C&C (Cubes and Coroplast) cages are the gold standard. They are modular, easy to clean, and provide the space guinea pigs need.
+    *   **Plan yours first:** Use our [3D C&C Cage Builder](/docs/guinea-pigs/care-and-husbandry/cage-builder) to design your cage in 3D and see exactly how many panels and what size coroplast sheets you need.
 *   **Bedding:** The cage floor must be covered with a soft, absorbent material.
     *   **Fleece Liners:** A popular, reusable option. They consist of an absorbent layer (like U-Haul pads) topped with fleece, which wicks moisture away.
     *   **Paper Bedding:** Kiln-dried paper bedding (like <EP name="Carefresh Complete Bedding, Natural, 6L">Carefresh</EP> or <EP name="Oxbow Pure Comfort Small Animal Bedding">Oxbow's Pure Comfort</EP>) is a good disposable option. It must be deep enough (2-3 inches) to be absorbent.
