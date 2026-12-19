@@ -540,7 +540,8 @@
     <div class="modal-head"><h3>🐹 Your Guinea Pigs Moved In!</h3><button class="x-btn" onclick="closeModal('done-modal')">✕</button></div>
     <div id="share-summary-text" style="background:#1b1f28;border:1px solid var(--border);border-radius:12px;padding:14px;font-size:14px;margin-bottom:14px;white-space:pre-line;line-height:1.55;"></div>
     <div class="pill-row">
-      <button class="pill accent" onclick="copyShareSummary()">📋 Copy Summary</button>
+      <button class="pill accent" onclick="shareDesign()" style="flex:1 1 100%;font-size:16px;">📤 Share My Cage</button>
+      <button class="pill" onclick="copyShareSummary()">📋 Copy Summary</button>
       <button class="pill" onclick="copyShareLink()">🔗 Copy Share Link</button>
       <button class="pill" onclick="downloadPicture()">🖼 Download Picture</button>
       <button class="pill" onclick="downloadDesign()">💾 Save Design File</button>
@@ -2216,11 +2217,24 @@
     currentLevel = 0;
     drawBaseGrid(); renderAll(); frameCamera(); setLevel(0);
   }
-  function copyShareLink(){
+  function shareLinkUrl(){
     const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(designState()))))
       .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-    const url = location.origin + '/cage-builder#design=' + encoded;
-    navigator.clipboard.writeText(url);
+    return location.origin + '/cage-builder#design=' + encoded;
+  }
+  async function shareDesign(){
+    const summary = document.getElementById('share-summary-text').textContent;
+    const url = shareLinkUrl();
+    const message = summary + '\n\nOpen my design and look around: ' + url;
+    if (navigator.share){
+      try { await navigator.share({ title:'My C&C Cage Design', text:message }); return; }
+      catch(e){ if (e && e.name==='AbortError') return; }
+    }
+    await navigator.clipboard.writeText(message);
+    alert('Share message copied: summary, numbers, and link all in one. Paste it anywhere.');
+  }
+  function copyShareLink(){
+    navigator.clipboard.writeText(shareLinkUrl());
     alert('Share link copied! Anyone who opens it sees this exact cage design.');
   }
   function downloadPicture(){
