@@ -250,7 +250,7 @@
       </div>
     </div>
     <div class="level-row">
-      <span class="level-chip" id="level-chip">Level 0</span>
+      <span class="level-chip" id="level-chip">Level 1</span>
       <button class="level-btn" onclick="changeLevel(1)" title="Level up" aria-label="Level up">↑</button>
       <button class="level-btn" onclick="changeLevel(-1)" title="Level down" aria-label="Level down">↓</button>
     </div>
@@ -2097,6 +2097,7 @@
     }
   } catch(e){}
   if (!restored) loadPreset('2x6loft', true);
+  currentLevel = 0; setLevel(1);
   autosaveReady = true;
   history = []; redoStack = []; syncUndoButtons();
   openMenu();
