@@ -828,31 +828,46 @@
           }
           mesh.position.set(item.x+0.5, item.y+0.07, item.z+0.5);
         } else if (item.type==='bottle'){
-          // Classic hanging water bottle: translucent body, water fill,
-          // red cap, angled steel spout with ball tip, wire hanger.
+          // Classic hanging water bottle: clear body, blue water fill,
+          // measurement ticks, red ribbed cap, steel spout with ball tip.
           mesh = new THREE.Group();
-          const pts = [];
-          [[0.001,0],[0.075,0],[0.095,0.03],[0.1,0.1],[0.1,0.34],[0.085,0.42],[0.05,0.46],[0.045,0.48]]
-            .forEach(p=>pts.push(new THREE.Vector2(p[0],p[1])));
-          const bodyB = new THREE.Mesh(new THREE.LatheGeometry(pts,22),
-            M(0xbfe3f5,0.15,{transparent:true,opacity:0.55}));
-          bodyB.position.y = 0.1; mesh.add(bodyB);
-          const water = new THREE.Mesh(new THREE.CylinderGeometry(0.088,0.088,0.3,18),
-            M(0x4aa3d8,0.1,{transparent:true,opacity:0.75}));
-          water.position.y = 0.27; mesh.add(water);
-          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.06,0.09,16), M(0xd93a3a,0.45));
-          cap.position.y = 0.065; mesh.add(cap);
-          const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.016,0.2,10),
-            M(0xc9ced6,0.25,{metalness:0.85}));
-          spout.position.set(0,-0.015,0.075); spout.rotation.x = Math.PI/3.2; mesh.add(spout);
-          const ball = new THREE.Mesh(new THREE.SphereGeometry(0.024,12,10),
-            M(0xe8ecf2,0.2,{metalness:0.9}));
-          ball.position.set(0,-0.085,0.155); mesh.add(ball);
-          const hanger = new THREE.Mesh(new THREE.TorusGeometry(0.105,0.008,6,24), M(0x8a8f98,0.4,{metalness:0.7}));
-          hanger.rotation.x = Math.PI/2; hanger.position.y = 0.42; mesh.add(hanger);
-          const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.008,0.16,6), M(0x8a8f98,0.4,{metalness:0.7}));
-          hook.position.set(0,0.5,-0.1); hook.rotation.x = Math.PI/2.6; mesh.add(hook);
-          mesh.position.set(item.x+0.5, item.y+0.3, item.z+0.14);
+          const steel = M(0xc9ced6,0.25,{metalness:0.85});
+          const bodyB = new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.105,0.4,22),
+            M(0xd6eefb,0.12,{transparent:true,opacity:0.45}));
+          bodyB.position.y = 0.42; mesh.add(bodyB);
+          const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.105,22,12), bodyB.material);
+          shoulder.scale.y = 0.45; shoulder.position.y = 0.62; mesh.add(shoulder);
+          const shoulderB = new THREE.Mesh(new THREE.SphereGeometry(0.105,22,12), bodyB.material);
+          shoulderB.scale.y = 0.45; shoulderB.position.y = 0.22; mesh.add(shoulderB);
+          const water = new THREE.Mesh(new THREE.CylinderGeometry(0.094,0.094,0.3,20),
+            M(0x3d9bd6,0.1,{transparent:true,opacity:0.85}));
+          water.position.y = 0.38; mesh.add(water);
+          const waterTop = new THREE.Mesh(new THREE.CircleGeometry(0.094,20), M(0x9fd4f2,0.15));
+          waterTop.rotation.x = -Math.PI/2; waterTop.position.y = 0.531; mesh.add(waterTop);
+          for (let i=0;i<4;i++){
+            const tick = new THREE.Mesh(new THREE.BoxGeometry(i%2?0.03:0.05,0.008,0.004), M(0xffffff,0.5));
+            tick.position.set(0.055, 0.3+i*0.09, 0.1); mesh.add(tick);
+          }
+          const label = new THREE.Mesh(new THREE.CylinderGeometry(0.107,0.107,0.09,22,1,true),
+            M(0x1f8a9e,0.5,{side:THREE.DoubleSide}));
+          label.position.y = 0.52; mesh.add(label);
+          const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.07,0.07,16), bodyB.material);
+          neck.position.y = 0.16; mesh.add(neck);
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.052,0.08,16), M(0xd93a3a,0.45));
+          cap.position.y = 0.1; mesh.add(cap);
+          [0.075,0.1,0.125].forEach(y=>{
+            const rib = new THREE.Mesh(new THREE.TorusGeometry(0.053,0.006,6,20), M(0xb52b2b,0.45));
+            rib.rotation.x = Math.PI/2; rib.position.y = y; mesh.add(rib);
+          });
+          const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,0.22,10), steel);
+          spout.position.set(0,0.02,0.07); spout.rotation.x = Math.PI/3.4; mesh.add(spout);
+          const ball = new THREE.Mesh(new THREE.SphereGeometry(0.023,12,10), M(0xe8ecf2,0.2,{metalness:0.9}));
+          ball.position.set(0,-0.055,0.155); mesh.add(ball);
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.112,0.007,6,26), steel);
+          ring.rotation.x = Math.PI/2; ring.position.y = 0.58; mesh.add(ring);
+          const strap = new THREE.Mesh(new THREE.CylinderGeometry(0.007,0.007,0.3,6), steel);
+          strap.position.set(0,0.72,-0.105); mesh.add(strap);
+          mesh.position.set(item.x+0.5, item.y+0.28, item.z+0.15);
         } else {
           // Heavy ceramic bowl with a heap of pellets.
           mesh = new THREE.Group();
@@ -1200,7 +1215,14 @@
     if (el) el.textContent = doorSwingOutward ? 'Outward' : 'Inward';
   }
   function setLevel(n){
+    const prevLevel = currentLevel;
     currentLevel = Math.min(MAX_H-1, Math.max(0, n));
+    const dy = currentLevel - prevLevel;
+    if (dy !== 0){
+      camera.position.y += dy;
+      controls.target.y += dy;
+      controls.update();
+    }
     document.getElementById('level-chip').textContent = 'Level ' + currentLevel;
     document.getElementById('cam-lvl').textContent = 'L' + currentLevel;
     document.getElementById('level-num').textContent = currentLevel;
