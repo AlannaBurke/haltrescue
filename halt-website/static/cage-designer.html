@@ -2071,7 +2071,10 @@
     const saved = JSON.parse(localStorage.getItem('halt-cage-design-v1') || 'null');
     if (saved && Array.isArray(saved.items) && saved.items.length){
       items = saved.items; zones = saved.zones; baseSize = saved.baseSize;
-      envSize = saved.envSize; envelope = { L:envSize.L, W:envSize.W };
+      envSize = saved.envSize;
+      envSize.L = Math.max(envSize.L, baseSize.L+2);
+      envSize.W = Math.max(envSize.W, baseSize.W+2);
+      envelope = { L:envSize.L, W:envSize.W };
       fastenerType = saved.fastenerType || 'connectors';
       unitSystem = saved.unitSystem || 'imperial';
       currentLevel = saved.currentLevel || 0;
