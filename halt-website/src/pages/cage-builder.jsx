@@ -9,7 +9,7 @@ import styles from './cage-builder.module.css';
 // (static/cage-designer.html, Three.js, no backend) embedded here in an
 // iframe so it stays independent of the site theme and build.
 export default function CageBuilder() {
-  const toolUrl = useBaseUrl('/cage-designer.html?v=20261219-1128');
+  const toolUrl = useBaseUrl('/cage-designer.html?v=20261219-1130');
   return (
     <Layout
       title="3D C&C Cage Builder"
