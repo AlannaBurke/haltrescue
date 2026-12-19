@@ -577,8 +577,9 @@
   function drawBaseGrid(){
     if (baseGrid) scene.remove(baseGrid);
     const pts = [];
-    for (let x=0;x<=envelope.W;x++) pts.push(x,0,0, x,0,envelope.L);
-    for (let z=0;z<=envelope.L;z++) pts.push(0,0,z, envelope.W,0,z);
+    const gy = currentLevel + 0.085; // just above the coroplast surface
+    for (let x=0;x<=envelope.W;x++) pts.push(x,gy,0, x,gy,envelope.L);
+    for (let z=0;z<=envelope.L;z++) pts.push(0,gy,z, envelope.W,gy,z);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pts,3));
     baseGrid = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color:0xd3dce8 }));
@@ -663,6 +664,7 @@
   }
 
   function renderAll(){
+    drawBaseGrid();
     while (buildGroup.children.length) buildGroup.remove(buildGroup.children[0]);
     const rampCutouts = new Set(items.filter(i=>i.type==='ramp').map(r=>`${r.x},${r.y+1},${r.z+1}`));
     const coroCells = new Set(items.filter(i=>i.type==='coroplast').map(i=>`${i.x},${i.y},${i.z}`));
