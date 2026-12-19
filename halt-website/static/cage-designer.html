@@ -827,14 +827,15 @@
             const rail = new THREE.Mesh(new THREE.BoxGeometry(0.64,0.05,0.03), woodDark);
             rail.position.set(0,y,0.2); mesh.add(rail);
           });
-          const mound = new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12), M(0xa8c256,1));
-          mound.scale.set(1.05,0.42,0.62); mound.position.y = 0.4; mesh.add(mound);
-          const strandCols = [0x9db84e,0xc4d06a,0x8aa843,0xd9c26a];
-          for (let i=0;i<26;i++){
-            const len = 0.16+((i*37)%10)/38;
-            const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,len,4), M(strandCols[i%4],1));
-            strand.position.set(-0.26+((i*53)%52)/100, 0.46, -0.12+((i*29)%26)/100);
-            strand.rotation.set(((i*41)%40-20)/57, 0, ((i*67)%50-25)/57);
+          const mound = new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12), M(0xbfa35e,1));
+          mound.scale.set(1.02,0.34,0.6); mound.position.y = 0.38; mesh.add(mound);
+          const strandCols = [0xc9b26a,0xa8b84e,0xd9c98a,0x8aa843,0xe3d29b];
+          for (let i=0;i<80;i++){
+            const len = 0.2+((i*37)%12)/30;
+            const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.0075,0.0075,len,4), M(strandCols[i%5],1));
+            const front = i % 3 === 0;
+            strand.position.set(-0.27+((i*53)%55)/100, front?0.24+((i*29)%20)/100:0.44, front?0.2:-0.13+((i*29)%28)/100);
+            strand.rotation.set(front?1.1+((i*41)%30)/100:((i*41)%56-28)/57, 0, ((i*67)%64-32)/57);
             mesh.add(strand);
           }
           mesh.position.set(item.x+0.5, item.y+0.07, item.z+0.5);
@@ -862,7 +863,23 @@
           wireOver.rotation.x = Math.PI/2; wireOver.position.set(0,0.87,-0.14); mesh.add(wireOver);
           const wireDown = new THREE.Mesh(new THREE.CylinderGeometry(0.007,0.007,0.22,6), steel);
           wireDown.position.set(0,0.76,-0.185); mesh.add(wireDown);
-          mesh.position.set(item.x+0.3, item.y+0.24, item.z+0.12);
+          // Snap to whichever wall of this cell actually exists, nipple into the cage.
+          const hasWall = (wx,wz,dir)=>items.some(i=>
+            ['wall','acrylic','door'].includes(i.type) && i.x===wx && i.y===item.y && i.z===wz && i.dir===dir);
+          if (hasWall(item.x, item.z, 'z')){
+            mesh.position.set(item.x+0.3, item.y+0.24, item.z+0.12);
+          } else if (hasWall(item.x, item.z, 'x')){
+            mesh.position.set(item.x+0.12, item.y+0.24, item.z+0.7);
+            mesh.rotation.y = Math.PI/2;
+          } else if (hasWall(item.x+1, item.z, 'x')){
+            mesh.position.set(item.x+0.88, item.y+0.24, item.z+0.3);
+            mesh.rotation.y = -Math.PI/2;
+          } else if (hasWall(item.x, item.z+1, 'z')){
+            mesh.position.set(item.x+0.7, item.y+0.24, item.z+0.88);
+            mesh.rotation.y = Math.PI;
+          } else {
+            mesh.position.set(item.x+0.3, item.y+0.24, item.z+0.12);
+          }
         } else {
           // Heavy ceramic bowl with a heap of pellets.
           mesh = new THREE.Group();
