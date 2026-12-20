@@ -263,6 +263,8 @@
       <span class="level-chip" id="level-chip">Level 1</span>
       <button class="level-btn" onclick="changeLevel(1)" title="Level up" aria-label="Level up">↑</button>
       <button class="level-btn" onclick="changeLevel(-1)" title="Level down" aria-label="Level down">↓</button>
+      <button class="level-chip" id="mode-chip" onclick="setBuildMode(buildMode==='table'?'world':'table')"
+        title="Switch between floor and tabletop building" style="cursor:pointer;border:none;">World</button>
     </div>
     <div class="camera-pill" id="camera-pill">
       <button class="cam" onclick="cycleCamera()" title="Camera view">
@@ -587,6 +589,7 @@
   let buildMode = 'world'; // 'world' floor envelope, 'table' tabletop envelope
   function tableTopY(){ const t = items.find(i=>i.type==='table'); return t ? t.y + (t.th||29)/14 : 0; }
   function placeY(){ return currentLevel + (buildMode==='table' ? tableTopY() : 0); }
+  function atCurrentLevel(i){ return Math.abs(i.y-placeY())<0.51 || Math.abs(i.y-currentLevel)<0.01; }
   function setBuildMode(mode){
     if (mode==='table' && !items.some(i=>i.type==='table')){ alert('Place a table first.'); return; }
     buildMode = mode;
@@ -601,6 +604,8 @@
       envOrigin = { x:0, z:0 };
     }
     drawBaseGrid(); renderAll();
+    const mc = document.getElementById('mode-chip');
+    if (mc) mc.textContent = mode==='table' ? 'Table' : 'World';
     showToast(mode==='table' ? 'Table mode: building on the tabletop' : 'World mode: building on the floor');
   }
   let camPresetIdx = 0;
@@ -1145,7 +1150,7 @@
       let obj = h.object;
       while (obj.parent && !obj.userData.itemId) obj = obj.parent;
       const it = items.find(i=>i.id===obj.userData.itemId);
-      if (it && it.y === currentLevel){
+      if (it && atCurrentLevel(it)){
         if (!first) first = it;
         if (preferPanels && ['wall','acrylic','door'].includes(it.type)) return it;
         if (!preferPanels) return it;
@@ -1154,7 +1159,7 @@
     return first;
   }
   function snapToBuild(pt, gx, gz){
-    const occupied = (x,z)=>items.some(i=>i.type==='coroplast' && i.x===x && i.y===currentLevel && i.z===z);
+    const occupied = (x,z)=>items.some(i=>i.type==='coroplast' && i.x===x && atCurrentLevel(i) && i.z===z);
     if (occupied(gx,gz)) return [gx,gz];
     const reach = 0.2; // ~10% extra pull toward the existing build
     const cands = [[gx-1,gz,pt.x-gx],[gx+1,gz,gx+1-pt.x],[gx,gz-1,pt.z-gz],[gx,gz+1,gz+1-pt.z]];
@@ -1338,12 +1343,12 @@
     const fx = pt.x-gx, fz = pt.z-gz;
     const edgeDir = Math.min(fx,1-fx) < Math.min(fz,1-fz) ? 'x' : 'z';
     if (activeTool==='assignZone'){
-      const tile = items.find(i=>i.type==='coroplast' && i.x===gx && i.y===currentLevel && i.z===gz);
+      const tile = items.find(i=>i.type==='coroplast' && i.x===gx && atCurrentLevel(i) && i.z===gz);
       if (tile){ saveHistory(); tile.zoneId = activeZoneId; renderAll(); }
       return;
     }
     const ep = edgePlacement(pt);
-    const dup = items.some(i=>i.type===activeTool && i.y===currentLevel &&
+    const dup = items.some(i=>i.type===activeTool && atCurrentLevel(i) &&
       (['wall','acrylic','door','beamH'].includes(activeTool)
         ? i.x===ep.x && i.z===ep.z && i.dir===ep.dir
         : i.x===gx && i.z===gz));
@@ -1649,19 +1654,16 @@
   function tableCenter(table){
     const L=(table.tl||72)/14, W=(table.tw||30)/14;
     const odd = (table.rot||0)%2===1;
-    if (table.align==='axis'){
-      const cage = items.filter(i=>i.type!=='table');
-      if (cage.length){
-        return { x:Math.round((Math.min(...cage.map(i=>i.x))+Math.max(...cage.map(i=>i.x+1)))/2),
-                 z:Math.round((Math.min(...cage.map(i=>i.z))+Math.max(...cage.map(i=>i.z+1)))/2) };
-      }
-    }
-    if (table.align==='center'){
+    // Must match the renderer exactly, or centering computes wrong.
+    if (table.align==='center' || table.align==='axis'){
       const spanX = Math.max(1, Math.round(odd?L:W));
       const spanZ = Math.max(1, Math.round(odd?W:L));
-      return { x:table.x+spanX/2, z:table.z+spanZ/2 };
+      let cx = table.x+spanX/2, cz = table.z+spanZ/2;
+      if (table.align==='axis'){ cx = Math.round(cx); cz = Math.round(cz); }
+      return { x:cx, z:cz };
     }
-    return odd ? { x:table.x+L/2, z:table.z+W/2 } : { x:table.x+W/2, z:table.z+L/2 };
+    return odd ? { x:table.x+L/2-0.14, z:table.z+W/2-0.14 }
+               : { x:table.x+W/2-0.14, z:table.z+L/2-0.14 };
   }
   function centerCageOnTable(){
     const table = items.find(i=>i.type==='table');
@@ -1804,7 +1806,7 @@
       // Walls sit on edges; if only walls exist, shrink to inside them.
       if (!floors.length){ maxX = Math.max(minX, maxX-1); maxZ = Math.max(minZ, maxZ-1); }
     }
-    const y = baseY + currentLevel;
+    const y = buildMode==='table' ? placeY() : baseY + currentLevel;
     saveHistory();
     for (let x=minX;x<=maxX;x++) for (let z=minZ;z<=maxZ;z++){
       if (!items.some(i=>i.type==='coroplast' && i.x===x && Math.abs(i.y-y)<0.01 && i.z===z))
