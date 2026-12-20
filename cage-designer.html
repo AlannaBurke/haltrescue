@@ -867,11 +867,15 @@
         });
         // Corner anchors to a square corner in both orientations, so
         // table edges line up with the grid for building.
-        if (item.align==='center'){
-          // Centered over the squares the table spans.
+        if (item.align==='center' || item.align==='axis'){
+          // Centered over the squares the table spans; 'axis' snaps the
+          // table center onto a grid intersection so the cage sits
+          // evenly distributed around the square axes.
           const spanX = Math.max(1, Math.round(((item.rot||0)%2===1 ? L : W)));
           const spanZ = Math.max(1, Math.round(((item.rot||0)%2===1 ? W : L)));
-          g.position.set(item.x+spanX/2, item.y, item.z+spanZ/2);
+          let cx = item.x+spanX/2, cz = item.z+spanZ/2;
+          if (item.align==='axis'){ cx = Math.round(cx); cz = Math.round(cz); }
+          g.position.set(cx, item.y, cz);
         }
         else if ((item.rot||0) % 2 === 1) g.position.set(item.x+L/2, item.y, item.z+W/2);
         else g.position.set(item.x+W/2, item.y, item.z+L/2);
@@ -1572,10 +1576,10 @@
   function toggleAlign(){
     if (pickedItem && ['binLarge','table'].includes(pickedItem.type)){
       saveHistory();
-      pickedItem.align = pickedItem.align==='center' ? 'flush' : 'center';
+      pickedItem.align = pickedItem.align==='center' ? 'axis' : pickedItem.align==='axis' ? 'flush' : 'center';
       renderAll();
     } else {
-      placeAlign = placeAlign==='center' ? 'flush' : 'center';
+      placeAlign = placeAlign==='center' ? 'axis' : placeAlign==='axis' ? 'flush' : 'center';
     }
     syncRotateBtn();
   }
@@ -1598,7 +1602,7 @@
     const showAlign = ['binLarge','table'].includes(activeTool) || (pickedItem && ['binLarge','table'].includes(pickedItem.type));
     ab.style.display = showAlign ? 'block' : 'none';
     const cur = (pickedItem && ['binLarge','table'].includes(pickedItem.type)) ? (pickedItem.align||'flush') : placeAlign;
-    ab.textContent = cur==='center' ? '⇔ Centered' : '⇔ Flush';
+    ab.textContent = cur==='center' ? '⇔ Centered' : cur==='axis' ? '⇔ On axis' : '⇔ Flush';
   }
   function selectTool(tool){
     if (moveMode) toggleMoveMode();
