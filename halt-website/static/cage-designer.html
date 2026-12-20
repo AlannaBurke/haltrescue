@@ -1445,6 +1445,7 @@
         ${inp('l','Length')}${inp('w','Width')}${inp('h','Height')}
         <span style="color:var(--muted);font-size:13px;">Default is a standard 6 ft folding table. Tap a square to place it; long-hold a placed table to edit or move it.</span>
         <button class="pill accent" onclick="cageOnTable(true)">Put cage on table</button>
+        <button class="pill" onclick="centerCageOnTable()">Center cage on table</button>
         <button class="pill" onclick="cageOnTable(false)">Take cage off table</button>
       </div>`;
     }
@@ -1582,6 +1583,41 @@
     renderAll();
     showToast(on ? 'Cage is on the table' : 'Cage is off the table');
   }
+  function tableCenter(table){
+    const L=(table.tl||72)/14, W=(table.tw||30)/14;
+    const odd = (table.rot||0)%2===1;
+    if (table.align==='axis'){
+      const cage = items.filter(i=>i.type!=='table');
+      if (cage.length){
+        return { x:Math.round((Math.min(...cage.map(i=>i.x))+Math.max(...cage.map(i=>i.x+1)))/2),
+                 z:Math.round((Math.min(...cage.map(i=>i.z))+Math.max(...cage.map(i=>i.z+1)))/2) };
+      }
+    }
+    if (table.align==='center'){
+      const spanX = Math.max(1, Math.round(odd?L:W));
+      const spanZ = Math.max(1, Math.round(odd?W:L));
+      return { x:table.x+spanX/2, z:table.z+spanZ/2 };
+    }
+    return odd ? { x:table.x+L/2, z:table.z+W/2 } : { x:table.x+W/2, z:table.z+L/2 };
+  }
+  function centerCageOnTable(){
+    const table = items.find(i=>i.type==='table');
+    if (!table){ alert('Place a table first.'); return; }
+    const cage = items.filter(i=>i.type!=='table');
+    if (!cage.length){ alert('Build or load a cage first.'); return; }
+    const floors = cage.filter(i=>['coroplast','gridFloor'].includes(i.type));
+    const src = floors.length ? floors : cage;
+    const cageCx = (Math.min(...src.map(i=>i.x)) + Math.max(...src.map(i=>i.x+1))) / 2;
+    const cageCz = (Math.min(...src.map(i=>i.z)) + Math.max(...src.map(i=>i.z+1))) / 2;
+    const tc = tableCenter(table);
+    // Shift by whole squares so the cage stays on the grid.
+    const dx = Math.round(tc.x - cageCx), dz = Math.round(tc.z - cageCz);
+    if (!dx && !dz){ showToast('Cage is already centered on the table'); return; }
+    saveHistory();
+    cage.forEach(i=>{ i.x += dx; i.z += dz; });
+    renderAll();
+    showToast('Cage centered on the table');
+  }
   let placeAlign = 'flush';
   function toggleAlign(){
     if (pickedItem && ['binLarge','table'].includes(pickedItem.type)){
@@ -1677,10 +1713,24 @@
     renderAll();
   }
   function fillLevel(){
+    // Fill the cage footprint at the current level, wherever the cage
+    // actually is (including lifted onto a table).
+    const cage = items.filter(i=>i.type!=='table');
+    let minX=0, maxX=baseSize.W-1, minZ=0, maxZ=baseSize.L-1, baseY=0;
+    if (cage.length){
+      baseY = Math.min(...cage.map(i=>i.y));
+      const floors = cage.filter(i=>['coroplast','gridFloor'].includes(i.type));
+      const src = floors.length ? floors : cage;
+      minX = Math.min(...src.map(i=>i.x)); maxX = Math.max(...src.map(i=>i.x));
+      minZ = Math.min(...src.map(i=>i.z)); maxZ = Math.max(...src.map(i=>i.z));
+      // Walls sit on edges; if only walls exist, shrink to inside them.
+      if (!floors.length){ maxX = Math.max(minX, maxX-1); maxZ = Math.max(minZ, maxZ-1); }
+    }
+    const y = baseY + currentLevel;
     saveHistory();
-    for (let x=0;x<baseSize.W;x++) for (let z=0;z<baseSize.L;z++){
-      if (!items.some(i=>i.type==='coroplast' && i.x===x && i.y===currentLevel && i.z===z))
-        items.push({ id:`fill_${x}_${currentLevel}_${z}`, type:'coroplast', x, y:currentLevel, z, zoneId:activeZoneId });
+    for (let x=minX;x<=maxX;x++) for (let z=minZ;z<=maxZ;z++){
+      if (!items.some(i=>i.type==='coroplast' && i.x===x && Math.abs(i.y-y)<0.01 && i.z===z))
+        items.push({ id:`fill_${x}_${y}_${z}`, type:'coroplast', x, y, z, zoneId:activeZoneId });
     }
     renderAll();
   }
