@@ -874,7 +874,17 @@
           const spanX = Math.max(1, Math.round(((item.rot||0)%2===1 ? L : W)));
           const spanZ = Math.max(1, Math.round(((item.rot||0)%2===1 ? W : L)));
           let cx = item.x+spanX/2, cz = item.z+spanZ/2;
-          if (item.align==='axis'){ cx = Math.round(cx); cz = Math.round(cz); }
+          if (item.align==='axis'){
+            // Center on the central-most grid intersection of the cage
+            // footprint, so squares distribute evenly around it.
+            const cage = items.filter(i=>i.type!=='table');
+            if (cage.length){
+              const minX = Math.min(...cage.map(i=>i.x)), maxX = Math.max(...cage.map(i=>i.x+1));
+              const minZ = Math.min(...cage.map(i=>i.z)), maxZ = Math.max(...cage.map(i=>i.z+1));
+              cx = Math.round((minX+maxX)/2);
+              cz = Math.round((minZ+maxZ)/2);
+            } else { cx = Math.round(cx); cz = Math.round(cz); }
+          }
           g.position.set(cx, item.y, cz);
         }
         else if ((item.rot||0) % 2 === 1) g.position.set(item.x+L/2, item.y, item.z+W/2);
