@@ -681,7 +681,7 @@
   const floorGridMat = new THREE.MeshStandardMaterial({ color:0x9aa3ae, metalness:0.5, roughness:0.45 });
 
   function saveHistory(){
-    history.push(JSON.stringify({ items, zones }));
+    history.push(JSON.stringify({ items, zones, envOrigin }));
     if (history.length > 40) history.shift();
     redoStack = [];
     syncUndoButtons();
@@ -689,16 +689,18 @@
   function undo(){
     completeTutorialIf('undo');
     if (!history.length) return;
-    redoStack.push(JSON.stringify({ items, zones }));
+    redoStack.push(JSON.stringify({ items, zones, envOrigin }));
     const prev = JSON.parse(history.pop());
     items = prev.items; zones = prev.zones;
+    if (prev.envOrigin){ envOrigin = prev.envOrigin; drawBaseGrid(); }
     renderAll(); syncUndoButtons();
   }
   function redo(){
     if (!redoStack.length) return;
-    history.push(JSON.stringify({ items, zones }));
+    history.push(JSON.stringify({ items, zones, envOrigin }));
     const next = JSON.parse(redoStack.pop());
     items = next.items; zones = next.zones;
+    if (next.envOrigin){ envOrigin = next.envOrigin; drawBaseGrid(); }
     renderAll(); syncUndoButtons();
   }
   function syncUndoButtons(){
@@ -710,7 +712,7 @@
   function renderAll(){
     if (autosaveReady && !tutSavedBuild){
       try { localStorage.setItem('halt-cage-design-v1', JSON.stringify(
-        { items, zones, baseSize, envSize, fastenerType, unitSystem, currentLevel })); } catch(e){}
+        { items, zones, baseSize, envSize, envOrigin, fastenerType, unitSystem, currentLevel })); } catch(e){}
     }
     while (buildGroup.children.length) buildGroup.remove(buildGroup.children[0]);
     const rampCutouts = new Set(items.filter(i=>i.type==='ramp').map(r=>`${r.x},${r.y+1},${r.z+1}`));
@@ -1614,12 +1616,16 @@
     // Move the table under the cage center exactly; the cage stays on
     // the grid so building still lines up square by square.
     const dx = cageCx - tc.x, dz = cageCz - tc.z;
-    if (Math.abs(dx)<0.01 && Math.abs(dz)<0.01){ showToast('Cage is already centered on the table'); return; }
-    saveHistory();
-    table.x += dx; table.z += dz;
     // The centered position becomes the envelope alignment: the build
     // grid re-centers on the cage, and building continues from there.
-    envOrigin = { x:Math.round(cageCx - envelope.W/2), z:Math.round(cageCz - envelope.L/2) };
+    // This applies even when the table is already centered.
+    const newOrigin = { x:Math.round(cageCx - envelope.W/2), z:Math.round(cageCz - envelope.L/2) };
+    const tableMoves = Math.abs(dx)>=0.01 || Math.abs(dz)>=0.01;
+    const originMoves = newOrigin.x!==envOrigin.x || newOrigin.z!==envOrigin.z;
+    if (!tableMoves && !originMoves){ showToast('Cage is already centered, grid already aligned'); return; }
+    saveHistory();
+    table.x += dx; table.z += dz;
+    envOrigin = newOrigin;
     drawBaseGrid();
     renderAll();
     showToast('Cage centered, grid aligned to it');
@@ -2431,7 +2437,7 @@
     alert('Setup summary copied to clipboard!');
   }
   function designState(){
-    return { items, zones, baseSize, envSize, fastenerType, unitSystem, currentLevel };
+    return { items, zones, baseSize, envSize, envOrigin, fastenerType, unitSystem, currentLevel };
   }
   function applyDesignState(saved){
     items = saved.items; zones = saved.zones; baseSize = saved.baseSize;
@@ -2439,6 +2445,7 @@
     envSize.L = Math.max(envSize.L, baseSize.L+2);
     envSize.W = Math.max(envSize.W, baseSize.W+2);
     envelope = { L:envSize.L, W:envSize.W };
+    envOrigin = saved.envOrigin || { x:0, z:0 };
     fastenerType = saved.fastenerType || 'connectors';
     unitSystem = saved.unitSystem || 'imperial';
     currentLevel = 0;
@@ -2459,7 +2466,7 @@
         if (Object.keys(extra).length) row.push(extra);
         return row;
       }),
-      z: st.zones, b: st.baseSize, e: st.envSize, f: st.fastenerType, u: st.unitSystem
+      z: st.zones, b: st.baseSize, e: st.envSize, o: st.envOrigin, f: st.fastenerType, u: st.unitSystem
     };
   }
   function expandDesign(c){
@@ -2468,7 +2475,7 @@
     return {
       items: c.i.map((row,idx)=>Object.assign(
         { id:'shared_'+idx, type:rev[row[0]]||row[0], x:row[1], y:row[2], z:row[3] }, row[4]||{})),
-      zones: c.z, baseSize: c.b, envSize: c.e,
+      zones: c.z, baseSize: c.b, envSize: c.e, envOrigin: c.o,
       fastenerType: c.f, unitSystem: c.u, currentLevel: 0
     };
   }
@@ -2593,6 +2600,7 @@
       envSize.L = Math.max(envSize.L, baseSize.L+2);
       envSize.W = Math.max(envSize.W, baseSize.W+2);
       envelope = { L:envSize.L, W:envSize.W };
+      envOrigin = saved.envOrigin || { x:0, z:0 };
       fastenerType = saved.fastenerType || 'connectors';
       unitSystem = saved.unitSystem || 'imperial';
       currentLevel = saved.currentLevel || 0;
