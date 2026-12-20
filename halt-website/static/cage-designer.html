@@ -1792,7 +1792,7 @@
   }
   function frameCamera(){
     const { x, z, b } = buildCenter();
-    const span = Math.max(b.maxX-b.minX, b.maxZ-b.minZ, 2);
+    const span = Math.min(10, Math.max(b.maxX-b.minX, b.maxZ-b.minZ, 2));
     const dist = span*1.55 + 4.5;
     camera.position.set(x + dist*0.62, dist*0.58, z + dist*0.78);
     controls.target.set(x, 0.6, z);
