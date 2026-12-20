@@ -1789,7 +1789,10 @@
   function buildBounds(){
     if (!items.length) return { minX:0, maxX:baseSize.W, minZ:0, maxZ:baseSize.L, maxY:baseSize.H };
     let minX=99,maxX=-99,minZ=99,maxZ=-99,maxY=0;
-    items.forEach(i=>{
+    // Ignore far outliers (a stray piece) so framing stays on the cage.
+    const xs = items.map(i=>i.x).sort((a,b)=>a-b), zs = items.map(i=>i.z).sort((a,b)=>a-b);
+    const medX = xs[Math.floor(xs.length/2)], medZ = zs[Math.floor(zs.length/2)];
+    items.filter(i=>Math.abs(i.x-medX)<=12 && Math.abs(i.z-medZ)<=12).forEach(i=>{
       minX=Math.min(minX,i.x); maxX=Math.max(maxX,i.x+1);
       minZ=Math.min(minZ,i.z); maxZ=Math.max(maxZ,i.z+1);
       maxY=Math.max(maxY,i.y+1);
