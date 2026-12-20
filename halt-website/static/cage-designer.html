@@ -865,7 +865,10 @@
           leg.position.set(sx*(W/2-0.14), (H-0.09)/2, sz*(L/2-0.14));
           leg.castShadow = true; g.add(leg);
         });
-        g.position.set(item.x+W/2, item.y, item.z+L/2);
+        // Corner anchors to a square corner in both orientations, so
+        // table edges line up with the grid for building.
+        if ((item.rot||0) % 2 === 1) g.position.set(item.x+L/2, item.y, item.z+W/2);
+        else g.position.set(item.x+W/2, item.y, item.z+L/2);
         if (item.rot) g.rotation.y = item.rot * Math.PI/2;
       } else if (['bowl','bottle','igloo','bed','hay','bin','binLarge'].includes(item.type)){
         let mesh;
