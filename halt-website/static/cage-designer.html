@@ -1421,6 +1421,8 @@
         <span style="font-weight:700;">Table size:</span>
         ${inp('l','Length')}${inp('w','Width')}${inp('h','Height')}
         <span style="color:var(--muted);font-size:13px;">Default is a standard 6 ft folding table. Tap a square to place it; long-hold a placed table to edit or move it.</span>
+        <button class="pill accent" onclick="cageOnTable(true)">Put cage on table</button>
+        <button class="pill" onclick="cageOnTable(false)">Take cage off table</button>
       </div>`;
     }
     wrap.innerHTML = html;
@@ -1541,6 +1543,21 @@
       pickedItem['t'+dim] = v;
       renderAll();
     }
+  }
+  function cageOnTable(on){
+    const table = items.find(i=>i.type==='table');
+    if (!table){ alert('Place a table first, then put the cage on it.'); return; }
+    const lift = (table.th||29)/14;
+    const cageItems = items.filter(i=>i.type!=='table');
+    if (!cageItems.length){ alert('Build or load a cage first.'); return; }
+    const minY = Math.min(...cageItems.map(i=>i.y));
+    const target = on ? table.y + lift : 0;
+    const dy = target - minY;
+    if (Math.abs(dy) < 0.01){ showToast(on ? 'Cage is already on the table' : 'Cage is already off the table'); return; }
+    saveHistory();
+    cageItems.forEach(i=>{ i.y += dy; });
+    renderAll();
+    showToast(on ? 'Cage is on the table' : 'Cage is off the table');
   }
   let placeAlign = 'flush';
   function toggleAlign(){
