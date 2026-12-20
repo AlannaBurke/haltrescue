@@ -867,7 +867,13 @@
         });
         // Corner anchors to a square corner in both orientations, so
         // table edges line up with the grid for building.
-        if ((item.rot||0) % 2 === 1) g.position.set(item.x+L/2, item.y, item.z+W/2);
+        if (item.align==='center'){
+          // Centered over the squares the table spans.
+          const spanX = Math.max(1, Math.round(((item.rot||0)%2===1 ? L : W)));
+          const spanZ = Math.max(1, Math.round(((item.rot||0)%2===1 ? W : L)));
+          g.position.set(item.x+spanX/2, item.y, item.z+spanZ/2);
+        }
+        else if ((item.rot||0) % 2 === 1) g.position.set(item.x+L/2, item.y, item.z+W/2);
         else g.position.set(item.x+W/2, item.y, item.z+L/2);
         if (item.rot) g.rotation.y = item.rot * Math.PI/2;
       } else if (['bowl','bottle','igloo','bed','hay','bin','binLarge'].includes(item.type)){
@@ -1564,7 +1570,7 @@
   }
   let placeAlign = 'flush';
   function toggleAlign(){
-    if (pickedItem && pickedItem.type==='binLarge'){
+    if (pickedItem && ['binLarge','table'].includes(pickedItem.type)){
       saveHistory();
       pickedItem.align = pickedItem.align==='center' ? 'flush' : 'center';
       renderAll();
@@ -1589,9 +1595,9 @@
       (rotatableTools.includes(activeTool) ||
        (pickedItem && rotatableTools.includes(pickedItem.type))) ? 'block' : 'none';
     const ab = document.getElementById('align-btn');
-    const showAlign = activeTool==='binLarge' || (pickedItem && pickedItem.type==='binLarge');
+    const showAlign = ['binLarge','table'].includes(activeTool) || (pickedItem && ['binLarge','table'].includes(pickedItem.type));
     ab.style.display = showAlign ? 'block' : 'none';
-    const cur = (pickedItem && pickedItem.type==='binLarge') ? (pickedItem.align||'flush') : placeAlign;
+    const cur = (pickedItem && ['binLarge','table'].includes(pickedItem.type)) ? (pickedItem.align||'flush') : placeAlign;
     ab.textContent = cur==='center' ? '⇔ Centered' : '⇔ Flush';
   }
   function selectTool(tool){
