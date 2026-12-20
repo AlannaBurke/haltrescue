@@ -1610,11 +1610,12 @@
     const cageCx = (Math.min(...src.map(i=>i.x)) + Math.max(...src.map(i=>i.x+1))) / 2;
     const cageCz = (Math.min(...src.map(i=>i.z)) + Math.max(...src.map(i=>i.z+1))) / 2;
     const tc = tableCenter(table);
-    // Shift by whole squares so the cage stays on the grid.
-    const dx = Math.round(tc.x - cageCx), dz = Math.round(tc.z - cageCz);
-    if (!dx && !dz){ showToast('Cage is already centered on the table'); return; }
+    // Move the table under the cage center exactly; the cage stays on
+    // the grid so building still lines up square by square.
+    const dx = cageCx - tc.x, dz = cageCz - tc.z;
+    if (Math.abs(dx)<0.01 && Math.abs(dz)<0.01){ showToast('Cage is already centered on the table'); return; }
     saveHistory();
-    cage.forEach(i=>{ i.x += dx; i.z += dz; });
+    table.x += dx; table.z += dz;
     renderAll();
     showToast('Cage centered on the table');
   }
