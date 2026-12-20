@@ -579,6 +579,25 @@
   let envSize = { L:8, W:4, H:2 };
   let envelope = { L:8, W:4 };
   let envOrigin = { x:0, z:0 };
+  let buildMode = 'world'; // 'world' floor envelope, 'table' tabletop envelope
+  function tableTopY(){ const t = items.find(i=>i.type==='table'); return t ? t.y + (t.th||29)/14 : 0; }
+  function placeY(){ return currentLevel + (buildMode==='table' ? tableTopY() : 0); }
+  function setBuildMode(mode){
+    if (mode==='table' && !items.some(i=>i.type==='table')){ alert('Place a table first.'); return; }
+    buildMode = mode;
+    if (mode==='table'){
+      const cage = items.filter(i=>i.type!=='table');
+      if (cage.length){
+        const cx = (Math.min(...cage.map(i=>i.x)) + Math.max(...cage.map(i=>i.x+1)))/2;
+        const cz = (Math.min(...cage.map(i=>i.z)) + Math.max(...cage.map(i=>i.z+1)))/2;
+        envOrigin = { x:Math.round(cx - envelope.W/2), z:Math.round(cz - envelope.L/2) };
+      }
+    } else {
+      envOrigin = { x:0, z:0 };
+    }
+    drawBaseGrid(); renderAll();
+    showToast(mode==='table' ? 'Table mode: building on the tabletop' : 'World mode: building on the floor');
+  }
   let camPresetIdx = 0;
 
   const canvas = document.getElementById('three-canvas');
@@ -1314,14 +1333,14 @@
     saveHistory();
     const id = 'it_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
     if (['wall','acrylic','door','beamH'].includes(activeTool)){
-      items.push({ id, type:activeTool, x:ep.x, y:currentLevel, z:ep.z, dir:ep.dir,
+      items.push({ id, type:activeTool, x:ep.x, y:placeY(), z:ep.z, dir:ep.dir,
                    outward:doorSwingOutward, open:false, hinge:'left', angle:55 });
       completeTutorialIf('wall');
     } else if (activeTool==='beamV'){
-      items.push({ id, type:'beamV', x:Math.round(pt.x), y:currentLevel, z:Math.round(pt.z) });
+      items.push({ id, type:'beamV', x:Math.round(pt.x), y:placeY(), z:Math.round(pt.z) });
       completeTutorialIf('beam');
     } else {
-      items.push({ id, type:activeTool, x:gx, y:currentLevel, z:gz, zoneId:activeZoneId, rot:placeRot, align:placeAlign,
+      items.push({ id, type:activeTool, x:gx, y:placeY(), z:gz, zoneId:activeZoneId, rot:placeRot, align:placeAlign,
         ...(activeTool==='table' ? { tl:tableSize.l, tw:tableSize.w, th:tableSize.h } : {}) });
       if (activeTool==='coroplast') completeTutorialIf('floor');
       if (activeTool==='ramp') completeTutorialIf('ramp');
@@ -1449,6 +1468,8 @@
         <span style="color:var(--muted);font-size:13px;">Default is a standard 6 ft folding table. Tap a square to place it; long-hold a placed table to edit or move it.</span>
         <button class="pill accent" onclick="cageOnTable(true)">Put cage on table</button>
         <button class="pill" onclick="centerCageOnTable()">Center cage on table</button>
+        <button class="pill" onclick="setBuildMode('table')">Table mode</button>
+        <button class="pill" onclick="setBuildMode('world')">World mode</button>
         <button class="pill" onclick="cageOnTable(false)">Take cage off table</button>
       </div>`;
     }
