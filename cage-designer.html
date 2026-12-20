@@ -1119,7 +1119,7 @@
     mouse.y = -((e.clientY-lift-rect.top)/rect.height)*2+1;
   }
   function floorPoint(){
-    floorPlane.constant = -currentLevel;
+    floorPlane.constant = -placeY();
     raycaster.setFromCamera(mouse, camera);
     const pt = new THREE.Vector3();
     return raycaster.ray.intersectPlane(floorPlane, pt) ? pt : null;
