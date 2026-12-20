@@ -901,15 +901,9 @@
           const spanZ = Math.max(1, Math.round(((item.rot||0)%2===1 ? W : L)));
           let cx = item.x+spanX/2, cz = item.z+spanZ/2;
           if (item.align==='axis'){
-            // Center on the central-most grid intersection of the cage
-            // footprint, so squares distribute evenly around it.
-            const cage = items.filter(i=>i.type!=='table');
-            if (cage.length){
-              const minX = Math.min(...cage.map(i=>i.x)), maxX = Math.max(...cage.map(i=>i.x+1));
-              const minZ = Math.min(...cage.map(i=>i.z)), maxZ = Math.max(...cage.map(i=>i.z+1));
-              cx = Math.round((minX+maxX)/2);
-              cz = Math.round((minZ+maxZ)/2);
-            } else { cx = Math.round(cx); cz = Math.round(cz); }
+            // Center snaps to the nearest grid intersection to where
+            // the table was placed, so it moves with placement.
+            cx = Math.round(cx); cz = Math.round(cz);
           }
           g.position.set(cx, item.y, cz);
         }
