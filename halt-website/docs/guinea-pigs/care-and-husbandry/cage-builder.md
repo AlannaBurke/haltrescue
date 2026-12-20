@@ -12,7 +12,7 @@ Most pet store cages are far too small for guinea pigs. A C&C cage, made from wi
 Use the builder below to plan yours before you buy anything: change the size, add a loft, stand, or lid, put in doors, ramps, hides, and storage bins, and it will tell you the floor space, how many grid panels you need, and what size coroplast sheets to buy. When you are done, use **Done & Share** to send your design to a friend or save a picture of it.
 
 <iframe
-  src="/cage-designer.html?v=20261220-1536"
+  src="/cage-designer.html?v=20261220-1540"
   title="3D Guinea Pig C&C Cage Designer"
   style={{width: '100%', height: 'min(86vh, 920px)', minHeight: '560px', border: 'none', borderRadius: '16px'}}
   allowFullScreen
