@@ -913,8 +913,10 @@
           }
           g.position.set(cx, item.y, cz);
         }
-        else if ((item.rot||0) % 2 === 1) g.position.set(item.x+L/2, item.y, item.z+W/2);
-        else g.position.set(item.x+W/2, item.y, item.z+L/2);
+        // Flush: legs sit right on the grid lines (leg inset 0.14),
+        // so you can build along the grid edge.
+        else if ((item.rot||0) % 2 === 1) g.position.set(item.x+L/2-0.14, item.y, item.z+W/2-0.14);
+        else g.position.set(item.x+W/2-0.14, item.y, item.z+L/2-0.14);
         if (item.rot) g.rotation.y = item.rot * Math.PI/2;
       } else if (['bowl','bottle','igloo','bed','hay','bin','binLarge'].includes(item.type)){
         let mesh;
