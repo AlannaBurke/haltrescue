@@ -578,6 +578,7 @@
   let baseSize = { L:6, W:2, H:2 };
   let envSize = { L:8, W:4, H:2 };
   let envelope = { L:8, W:4 };
+  let envOrigin = { x:0, z:0 };
   let camPresetIdx = 0;
 
   const canvas = document.getElementById('three-canvas');
@@ -618,8 +619,8 @@
     if (baseGrid) scene.remove(baseGrid);
     const pts = [];
     const gy = 0.01;
-    for (let x=0;x<=envelope.W;x++) pts.push(x,gy,0, x,gy,envelope.L);
-    for (let z=0;z<=envelope.L;z++) pts.push(0,gy,z, envelope.W,gy,z);
+    for (let x=0;x<=envelope.W;x++) pts.push(envOrigin.x+x,gy,envOrigin.z, envOrigin.x+x,gy,envOrigin.z+envelope.L);
+    for (let z=0;z<=envelope.L;z++) pts.push(envOrigin.x,gy,envOrigin.z+z, envOrigin.x+envelope.W,gy,envOrigin.z+z);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pts,3));
     baseGrid = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color:0xd3dce8 }));
@@ -1127,11 +1128,11 @@
     // Wall-type tools snap to the nearest grid edge overall, not the tapped square.
     const rx = Math.round(pt.x), rz = Math.round(pt.z);
     if (Math.abs(pt.x-rx) < Math.abs(pt.z-rz)){
-      return { x:Math.min(envelope.W, Math.max(0, rx)),
-               z:Math.min(envelope.L-1, Math.max(0, Math.floor(pt.z))), dir:'x' };
+      return { x:Math.min(envOrigin.x+envelope.W, Math.max(envOrigin.x, rx)),
+               z:Math.min(envOrigin.z+envelope.L-1, Math.max(envOrigin.z, Math.floor(pt.z))), dir:'x' };
     }
-    return { x:Math.min(envelope.W-1, Math.max(0, Math.floor(pt.x))),
-             z:Math.min(envelope.L, Math.max(0, rz)), dir:'z' };
+    return { x:Math.min(envOrigin.x+envelope.W-1, Math.max(envOrigin.x, Math.floor(pt.x))),
+             z:Math.min(envOrigin.z+envelope.L, Math.max(envOrigin.z, rz)), dir:'z' };
   }
   canvas.addEventListener('pointermove', e=>{
     if (e.buttons && Math.hypot(e.clientX-pointerDownPos.x, e.clientY-pointerDownPos.y) > 12){
@@ -1140,8 +1141,8 @@
     updateMouse(e);
     const pt = floorPoint();
     if (!pt){ ghostGroup.visible = false; return; }
-    let gx = Math.min(envelope.W-1, Math.max(0, Math.floor(pt.x)));
-    let gz = Math.min(envelope.L-1, Math.max(0, Math.floor(pt.z)));
+    let gx = Math.min(envOrigin.x+envelope.W-1, Math.max(envOrigin.x, Math.floor(pt.x)));
+    let gz = Math.min(envOrigin.z+envelope.L-1, Math.max(envOrigin.z, Math.floor(pt.z)));
     [gx,gz] = snapToBuild(pt, gx, gz);
     const fx = pt.x-gx, fz = pt.z-gz;
     const edgeDir = Math.min(fx,1-fx) < Math.min(fz,1-fz) ? 'x' : 'z';
@@ -1233,8 +1234,8 @@
       }
       return;
     }
-    let gx = Math.min(envelope.W-1, Math.max(0, Math.floor(pt.x)));
-    let gz = Math.min(envelope.L-1, Math.max(0, Math.floor(pt.z)));
+    let gx = Math.min(envOrigin.x+envelope.W-1, Math.max(envOrigin.x, Math.floor(pt.x)));
+    let gz = Math.min(envOrigin.z+envelope.L-1, Math.max(envOrigin.z, Math.floor(pt.z)));
     [gx,gz] = snapToBuild(pt, gx, gz);
     if (gx !== movingItem.x || gz !== movingItem.z){
       movingItem.x = gx; movingItem.z = gz;
@@ -1289,8 +1290,8 @@
     }
     const pt = floorPoint();
     if (!pt) return;
-    let gx = Math.min(envelope.W-1, Math.max(0, Math.floor(pt.x)));
-    let gz = Math.min(envelope.L-1, Math.max(0, Math.floor(pt.z)));
+    let gx = Math.min(envOrigin.x+envelope.W-1, Math.max(envOrigin.x, Math.floor(pt.x)));
+    let gz = Math.min(envOrigin.z+envelope.L-1, Math.max(envOrigin.z, Math.floor(pt.z)));
     [gx,gz] = snapToBuild(pt, gx, gz);
     // If the tap visibly lands on a floor piece at this level, use its square.
     const hit = pickItemAtLevel();
@@ -1616,8 +1617,12 @@
     if (Math.abs(dx)<0.01 && Math.abs(dz)<0.01){ showToast('Cage is already centered on the table'); return; }
     saveHistory();
     table.x += dx; table.z += dz;
+    // The centered position becomes the envelope alignment: the build
+    // grid re-centers on the cage, and building continues from there.
+    envOrigin = { x:Math.round(cageCx - envelope.W/2), z:Math.round(cageCz - envelope.L/2) };
+    drawBaseGrid();
     renderAll();
-    showToast('Cage centered on the table');
+    showToast('Cage centered, grid aligned to it');
   }
   let placeAlign = 'flush';
   function toggleAlign(){
