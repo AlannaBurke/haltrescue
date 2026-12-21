@@ -1729,7 +1729,7 @@
     activeTool = tool;
     document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active', b.dataset.tool===tool));
     syncRotateBtn();
-    if (tool==='table' || activeTab==='structure') renderTabPanel();
+    renderTabPanel();
   }
   function toggleFastener(){
     fastenerType = fastenerType==='connectors' ? 'zipties' : 'connectors';
