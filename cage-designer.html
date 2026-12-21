@@ -1426,60 +1426,8 @@
     paint:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 4l6 6-8.5 8.5H5.5V12.5L14 4z"/><path d="M12 6l6 6"/></svg>',
   };
 
-  function renderTabPanel(){
-    const wrap = document.getElementById('tab-panels');
-    const def = toolDefs[activeTab];
+  function editorHtml(){
     let html = '';
-    if (activeTab==='doors'){
-      html = `<p class="tool-section-label">${def.label}</p>
-        <div class="icon-tool-row" style="margin-top:12px;">` +
-        def.tools.map(t=>`<button class="icon-tool ${activeTool===t.tool?'active':''}" data-tool="${t.tool}"
-          title="${t.name}" onclick="selectTool('${t.tool}')">
-          <span class="ic">${icons[t.icon]}</span><span class="keycap">Key ${t.key}</span></button>`).join('') +
-        `</div><div id="door-list"></div>`;
-      wrap.innerHTML = html;
-      renderDoorList();
-      return;
-    }
-    if (activeTab==='items'){
-      html = `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-          <p class="tool-section-label" style="flex:1;min-width:140px;">${def.label}</p>
-          <span class="keycap">Key 8</span>
-          <button class="icon-tool ${activeTool==='erase'?'active':''}" data-tool="erase" onclick="selectTool('erase')">
-            <span class="ic">${icons.erase}</span> Erase Item <span class="keycap">Key 9</span></button>
-        </div><div style="margin-top:14px;">` +
-        def.tools.map(t=>`<button class="item-row ${activeTool===t.tool?'active':''}" data-tool="${t.tool}" onclick="selectTool('${t.tool}')">
-          <span class="ic">${icons[t.icon]}</span>
-          <span><span class="tn">${t.name}</span><br><span class="ts">${t.sub}</span></span></button>`).join('') +
-        '</div>';
-      wrap.innerHTML = html;
-      return;
-    }
-    if (activeTab==='zones'){
-      html = `<p class="tool-section-label">${def.label}</p>
-        <div class="pill-row" style="margin-top:12px;">
-          <button class="pill ${activeTool==='assignZone'?'accent':''}" data-tool="assignZone" onclick="selectTool('assignZone')">
-            ${icons.paint} Paint Tray</button>
-          <button class="pill" onclick="addNewZone()">+ Add Zone</button>
-          <button class="pill" onclick="autoSplitTrays()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8M12 13L5 6M12 13l7-7M3 6h4M17 6h4"/></svg>
-            Auto-Split Trays</button>
-        </div>
-        <div id="zone-cards"></div>
-        <p style="color:var(--muted);font-size:13.5px;margin:14px 2px 0;">Humane standard: 7.5 ft² single-level for 1 pig + 3.0 ft² per extra pig.</p>`;
-      wrap.innerHTML = html;
-      updateZonesUI();
-      return;
-    }
-    html = `<p class="tool-section-label">${def.label}</p><div class="tool-grid" style="margin-top:10px;">`;
-    def.tools.forEach(t=>{
-      html += `<button class="tool-card ${activeTool===t.tool?'active':''}" data-tool="${t.tool}" onclick="selectTool('${t.tool}')">
-        <span class="ic">${icons[t.icon]}</span>
-        <span class="tt"><span class="tn">${t.name}</span><br><span class="ts">${t.sub}</span></span>
-        ${t.tool==='coroplast'?`<span class="fill-mini" onclick="event.stopPropagation();fillLevel()">fill<br>level</span>`:''}
-        ${t.key?`<span class="keycap">Key ${t.key}</span>`:''}</button>`;
-    });
-    html += '</div>';
     if (activeTool==='person' || (pickedItem && pickedItem.type==='person')){
       const ph = (pickedItem && pickedItem.type==='person') ? (pickedItem.ph||66) : personHeight;
       html += `<div id="tool-editor" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;">
@@ -1508,6 +1456,63 @@
         <button class="pill" onclick="cageOnTable(false)">Take cage off table</button>
       </div>`;
     }
+    return html;
+  }
+  function renderTabPanel(){
+    const wrap = document.getElementById('tab-panels');
+    const def = toolDefs[activeTab];
+    let html = '';
+    if (activeTab==='doors'){
+      html = `<p class="tool-section-label">${def.label}</p>
+        <div class="icon-tool-row" style="margin-top:12px;">` +
+        def.tools.map(t=>`<button class="icon-tool ${activeTool===t.tool?'active':''}" data-tool="${t.tool}"
+          title="${t.name}" onclick="selectTool('${t.tool}')">
+          <span class="ic">${icons[t.icon]}</span><span class="keycap">Key ${t.key}</span></button>`).join('') +
+        `</div><div id="door-list"></div>`;
+      wrap.innerHTML = html;
+      renderDoorList();
+      return;
+    }
+    if (activeTab==='items'){
+      html = `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <p class="tool-section-label" style="flex:1;min-width:140px;">${def.label}</p>
+          <span class="keycap">Key 8</span>
+          <button class="icon-tool ${activeTool==='erase'?'active':''}" data-tool="erase" onclick="selectTool('erase')">
+            <span class="ic">${icons.erase}</span> Erase Item <span class="keycap">Key 9</span></button>
+        </div><div style="margin-top:14px;">` +
+        def.tools.map(t=>`<button class="item-row ${activeTool===t.tool?'active':''}" data-tool="${t.tool}" onclick="selectTool('${t.tool}')">
+          <span class="ic">${icons[t.icon]}</span>
+          <span><span class="tn">${t.name}</span><br><span class="ts">${t.sub}</span></span></button>`).join('') +
+        '</div>' + editorHtml();
+      wrap.innerHTML = html;
+      return;
+    }
+    if (activeTab==='zones'){
+      html = `<p class="tool-section-label">${def.label}</p>
+        <div class="pill-row" style="margin-top:12px;">
+          <button class="pill ${activeTool==='assignZone'?'accent':''}" data-tool="assignZone" onclick="selectTool('assignZone')">
+            ${icons.paint} Paint Tray</button>
+          <button class="pill" onclick="addNewZone()">+ Add Zone</button>
+          <button class="pill" onclick="autoSplitTrays()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8M12 13L5 6M12 13l7-7M3 6h4M17 6h4"/></svg>
+            Auto-Split Trays</button>
+        </div>
+        <div id="zone-cards"></div>
+        <p style="color:var(--muted);font-size:13.5px;margin:14px 2px 0;">Humane standard: 7.5 ft² single-level for 1 pig + 3.0 ft² per extra pig.</p>`;
+      wrap.innerHTML = html;
+      updateZonesUI();
+      return;
+    }
+    html = `<p class="tool-section-label">${def.label}</p><div class="tool-grid" style="margin-top:10px;">`;
+    def.tools.forEach(t=>{
+      html += `<button class="tool-card ${activeTool===t.tool?'active':''}" data-tool="${t.tool}" onclick="selectTool('${t.tool}')">
+        <span class="ic">${icons[t.icon]}</span>
+        <span class="tt"><span class="tn">${t.name}</span><br><span class="ts">${t.sub}</span></span>
+        ${t.tool==='coroplast'?`<span class="fill-mini" onclick="event.stopPropagation();fillLevel()">fill<br>level</span>`:''}
+        ${t.key?`<span class="keycap">Key ${t.key}</span>`:''}</button>`;
+    });
+    html += '</div>';
+    html += editorHtml();
     wrap.innerHTML = html;
   }
   function renderDoorList(){
