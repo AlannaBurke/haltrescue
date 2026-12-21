@@ -1364,7 +1364,7 @@
       completeTutorialIf('beam');
     } else {
       items.push({ id, type:activeTool, x:gx, y:placeY(), z:gz, zoneId:activeZoneId, rot:placeRot, align:placeAlign,
-        ...(activeTool==='table' ? { tl:tableSize.l, tw:tableSize.w, th:tableSize.h } : {}),
+        ...(activeTool==='table' ? (()=>{ document.querySelectorAll('[data-table-dim]').forEach(inp=>{ const v=parseFloat(inp.value); if(v) tableSize[inp.dataset.tableDim]=v; }); return { tl:tableSize.l, tw:tableSize.w, th:tableSize.h }; })() : {}),
         ...(activeTool==='person' ? { ph:personHeight } : {}) });
       if (activeTool==='coroplast') completeTutorialIf('floor');
       if (activeTool==='ramp') completeTutorialIf('ramp');
@@ -1442,7 +1442,7 @@
         ? { l:pickedItem.tl||72, w:pickedItem.tw||30, h:pickedItem.th||29 } : tableSize;
       const inp = (dim,label)=>`<label style="display:flex;align-items:center;gap:6px;font-size:14px;">
         ${label} <input type="number" min="6" max="200" value="${t[dim]}"
-          oninput="setTableSize('${dim}', this.value)"
+          data-table-dim="${dim}" oninput="setTableSize('${dim}', this.value)"
           style="width:64px;padding:8px;border-radius:10px;border:1px solid var(--border);
           background:#2c323f;color:var(--text);font-size:15px;"> in</label>`;
       html += `<div id="tool-editor" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;align-items:center;">
